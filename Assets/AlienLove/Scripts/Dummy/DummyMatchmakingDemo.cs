@@ -1,15 +1,8 @@
-using System.Text;
+﻿using System.Text;
 using UnityEngine;
 
 namespace AlienLove.Matchmaking.Dummy
 {
-    /// <summary>
-    /// Demo di Console Unity: memasang seluruh sistem dengan data dummy, menjalankan satu sesi penuh,
-    /// lalu (opsional) mencetak simulasi sebaran skor.
-    ///
-    /// Cara pakai: taruh di GameObject kosong di scene, tekan Play, lihat Console.
-    /// Aman dihapus bersama folder Scripts/Dummy.
-    /// </summary>
     public class DummyMatchmakingDemo : MonoBehaviour
     {
         [Tooltip("Opsional. Kosongkan untuk memakai angka default.")]
@@ -47,7 +40,6 @@ namespace AlienLove.Matchmaking.Dummy
             var start = controller.StartSession(clientId);
             if (!start.Success) { Debug.LogError(start.Error); return; }
 
-            // Wawancara
             controller.BeginInterview();
             foreach (var topic in controller.GetInterviewTopics(clientId))
             {
@@ -56,7 +48,6 @@ namespace AlienLove.Matchmaking.Dummy
                     Debug.Log("[Demo] Q: " + topic.question + "  A: " + resp.text);
             }
 
-            // Ranking kandidat (hanya untuk melihat hasil; pemain di game TIDAK melihat skor)
             var client = repo.Get(clientId);
             var candidates = controller.GetAvailableCandidates();
             var sb = new StringBuilder("[Demo] Skor klien vs kandidat:\n");
@@ -70,7 +61,6 @@ namespace AlienLove.Matchmaking.Dummy
             }
             Debug.Log(sb.ToString());
 
-            // Rekomendasi kandidat terbaik
             controller.SelectCandidate(best.characterId);
             controller.MarkReadyToRecommend();
             var rec = controller.Recommend(best.characterId);

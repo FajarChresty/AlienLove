@@ -1,0 +1,42 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.2/staging' branch; Version is '6000.2.14f1 (589824c1fc31) revision 5806116'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit CoreSingleLanguage' Language: 'en' Physical Memory: 15741 MB
+[Licensing::IpcConnector] Connection to channel LicenseClient-FajarChresty refused
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+Date: 2026-11-16T14:30:16Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 18980)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.2.14f1\Editor\Unity.exe
+-batchmode
+-nographics
+-quit
+-projectPath
+c:\Users\ACER\Downloads\AlienLove_Matchmaking
+-runTests
+-testPlatform
+EditMode
+-testResults
+c:\Users\ACER\Downloads\AlienLove_Matchmaking\test_results.xml
+-logFile
+c:\Users\ACER\Downloads\AlienLove_Matchmaking\unity_test.log
+Successfully changed project path to: c:\Users\ACER\Downloads\AlienLove_Matchmaking
+C:/Users/ACER/Downloads/AlienLove_Matchmaking
+Exiting without the bug reporter. Application will terminate with return code 1No logging will be generated. (EPERM: operation not permitted, mkdir 'C:\Users\ACER\AppData\Local\Unity\Editor')
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"Command-line: 'C:\\\\Program Files\\\\Unity\\\\Hub\\\\Editor\\\\6000.2.14f1\\\\Editor\\\\Data\\\\Resources\\\\PackageManager\\\\Server\\\\UnityPackageManager.exe' -s 3244 -ipc -ipc-path Unity-Upm-3244 -l 2","level":"info"}
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"Error while reading config from C:\\Users\\ACER\\AppData\\Local\\Unity\\config\\production.json: EPERM: operation not permitted, open 'C:\\Users\\ACER\\AppData\\Local\\Unity\\config\\production.json'","level":"error"}
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"IPC server started (IPC path=Unity-Upm-3244).","level":"info"}
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-3244.","level":"info"}
+Starting IPC server.
+Named pipe Unity-LicenseClient-FajarChresty already exists
+Shut down.
+Unable to retrieve BIOS serial number. Exception: System.UnauthorizedAccessException: Access is denied.
+
+   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHR(Int32 errorCode, IntPtr errorInfo)
+   at System.Management.ManagementScope.InitializeGuts(Object o)
+   at System.Management.ManagementScope.Initialize()
+   at System.Management.ManagementObjectSearcher.Initialize()
+   at System.Management.ManagementObjectSearcher.Get()
+   at Unity.Licensing.Platform.SystemInfo.WindowsSystemInformation.get_BIOSIdentifier()
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"Shutting down UnityPackageManager.exe: parent process [3244] is no longer running.","level":"info"}
+[winston] Attempt to write logs with no transports, which can increase memory usage: {"message":"Exiting with exit code 100. Goodbye!","level":"info"}

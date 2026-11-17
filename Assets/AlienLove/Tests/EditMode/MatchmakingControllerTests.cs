@@ -1,19 +1,16 @@
-using System.Reflection;
+﻿using System.Reflection;
 using NUnit.Framework;
 
 namespace AlienLove.Matchmaking.Tests
 {
     public class MatchmakingControllerTests
     {
-        // Pasangan sempurna: kedua arah selisih 0, tanpa flag -> 100%.
         private static CharacterRecord PerfectClient() { return TestHelpers.Make("CLIENT", 0, 3); }
         private static CharacterRecord PerfectCandidate() { return TestHelpers.Make("CAND", 3, 0); }
 
-        // Pasangan gagal biasa (skor 35): trait 25%, satu sisi kena Red Flag.
         private static CharacterRecord FailClient() { return TestHelpers.Make("CLIENT", 0, 0, red: new[] { "x" }); }
         private static CharacterRecord FailCandidate() { return TestHelpers.Make("CAND", 3, 3, tags: new[] { "x" }); }
 
-        // Pasangan gagal sangat buruk (skor 15): trait 25%, kedua sisi kena Red Flag.
         private static CharacterRecord BadClient() { return TestHelpers.Make("CLIENT", 0, 0, tags: new[] { "y" }, red: new[] { "x" }); }
         private static CharacterRecord BadCandidate() { return TestHelpers.Make("CAND", 3, 3, tags: new[] { "x" }, red: new[] { "y" }); }
 
@@ -164,7 +161,7 @@ namespace AlienLove.Matchmaking.Tests
         [Test]
         public void SevereRule_RemovesCandidate_AndMarksOutcomeSevere()
         {
-            var h = new Harness(0.0, new AlwaysSevereRule());   // roll 0.0 akan "kembali" kalau bukan severe
+            var h = new Harness(0.0, new AlwaysSevereRule());
             h.AddClient(BadClient());
             h.AddRegularCandidate(BadCandidate());
             h.PrepareToRecommend("CLIENT", "CAND");
@@ -196,7 +193,7 @@ namespace AlienLove.Matchmaking.Tests
             h.controller.BeginInterview();
 
             InterviewResponse resp;
-            Assert.IsFalse(h.controller.Ask("CLIENT", "next", out resp).Success);   // prasyarat belum terpenuhi
+            Assert.IsFalse(h.controller.Ask("CLIENT", "next", out resp).Success);
 
             Assert.IsTrue(h.controller.Ask("CLIENT", "intro", out resp).Success);
             Assert.IsFalse(resp.wasRepeat);
@@ -205,7 +202,7 @@ namespace AlienLove.Matchmaking.Tests
             Assert.IsTrue(resp.wasRepeat);
             Assert.AreEqual("Sudah tadi.", resp.text);
 
-            Assert.IsTrue(h.controller.Ask("CLIENT", "next", out resp).Success);    // sekarang terbuka
+            Assert.IsTrue(h.controller.Ask("CLIENT", "next", out resp).Success);
         }
 
         [Test]

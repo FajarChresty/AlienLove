@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
@@ -10,7 +10,6 @@ namespace AlienLove.Matchmaking
         public string ErrorText { get { return string.Join("; ", errors); } }
     }
 
-    /// <summary>Validasi data karakter (Sub-GDD 5.1 dan 16.5). Tidak pernah menebak/clamp nilai.</summary>
     public static class CharacterValidator
     {
         public static ValidationResult Validate(CharacterRecord c)

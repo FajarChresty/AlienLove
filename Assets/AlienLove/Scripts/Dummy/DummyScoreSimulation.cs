@@ -1,12 +1,8 @@
-using System;
+﻿using System;
 using System.Text;
 
 namespace AlienLove.Matchmaking.Dummy
 {
-    /// <summary>
-    /// Simulasi sebaran skor pasangan acak, untuk mengecek apakah balancing terlalu mudah / terlalu sulit.
-    /// Hanya alat bantu pengembangan; aman dihapus bersama folder Dummy.
-    /// </summary>
     public static class DummyScoreSimulation
     {
         public static string Run(MatchmakingConfig cfg, int pairs = 10000, int seed = 42)

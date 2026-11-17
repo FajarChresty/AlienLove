@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
@@ -11,16 +11,6 @@ namespace AlienLove.Matchmaking
         public static OperationResult Fail(string error) { return new OperationResult { Success = false, Error = error }; }
     }
 
-    /// <summary>
-    /// Mengoordinasikan satu sesi matchmaking (Sub-GDD bab 3, 9, 10, 12, 13, 14).
-    ///
-    /// Aturan penting:
-    /// - UI hanya memanggil method di sini; UI tidak boleh mengubah ketersediaan karakter atau uang.
-    /// - Rumus compatibility TIDAK ada di sini, hanya di CompatibilityEvaluator.
-    /// - Controller tidak mengubah saldo; ia hanya mengirim MatchOutcome lewat event OutcomeResolved
-    ///   ke sistem ekonomi / weekly evaluation.
-    /// - Satu sesi hanya bisa diselesaikan sekali (tidak ada roll ulang, tidak ada pembayaran ganda).
-    /// </summary>
     public class MatchmakingController
     {
         private readonly CharacterRepository repo;
@@ -39,7 +29,6 @@ namespace AlienLove.Matchmaking
         public MatchOutcome LastOutcome { get; private set; }
         public IReadOnlyList<MatchOutcome> Outcomes { get { return outcomes; } }
 
-        /// <summary>Dipanggil tepat sekali per sesi yang selesai. Pasang sistem ekonomi / weekly evaluation di sini.</summary>
         public event Action<MatchOutcome> OutcomeResolved;
 
         public MatchmakingController(
@@ -66,8 +55,6 @@ namespace AlienLove.Matchmaking
             interview = interviewManager;
         }
 
-        // ---------- Memulai sesi ----------
-
         public OperationResult StartSession(string clientId)
         {
             if (CurrentSession != null && CurrentSession.IsActive)
@@ -89,9 +76,6 @@ namespace AlienLove.Matchmaking
             return OperationResult.Ok();
         }
 
-        // ---------- Kandidat ----------
-
-        /// <summary>Daftar kandidat yang bisa dipilih. Pertama kali dipanggil memindahkan sesi ke CandidateSelection.</summary>
         public List<CharacterRecord> GetAvailableCandidates()
         {
             if (CurrentSession == null || !CurrentSession.IsActive) return new List<CharacterRecord>();
@@ -113,8 +97,6 @@ namespace AlienLove.Matchmaking
                 CurrentSession.TryTransition(SessionState.CandidateSelection);
             return OperationResult.Ok();
         }
-
-        // ---------- Wawancara ----------
 
         public OperationResult BeginInterview()
         {
@@ -158,9 +140,6 @@ namespace AlienLove.Matchmaking
                 ? OperationResult.Ok() : OperationResult.Fail("Tidak bisa siap merekomendasikan dari state " + CurrentSession.state);
         }
 
-        // ---------- Rekomendasi ----------
-
-        /// <summary>Rekomendasikan kandidat. Validasi gagal tidak mengubah apa pun (Sub-GDD 10.2).</summary>
         public OperationResult Recommend(string candidateId)
         {
             if (CurrentSession == null) return OperationResult.Fail("Tidak ada sesi.");
@@ -190,7 +169,6 @@ namespace AlienLove.Matchmaking
             var returnDecision = CandidateReturnDecision.NotApplicable;
             if (success)
             {
-                // Dua-duanya jadi tidak tersedia sekaligus (atomik).
                 client.availability = AvailabilityStatus.Unavailable;
                 client.history.Add("Matched with " + candidateId);
                 db.MarkUnavailable(candidateId);
@@ -225,12 +203,6 @@ namespace AlienLove.Matchmaking
             return Finalize(outcome);
         }
 
-        // ---------- Tidak ada rekomendasi ----------
-
-        /// <summary>
-        /// Pemain memutuskan tidak ada kandidat yang cocok. Selalu NormalFailure tanpa bayaran, tanpa skor (Sub-GDD 9.5 dan 11.6).
-        /// clientAcceptsOptIn = true: klien didaftarkan sebagai OPT_IN_CLIENT dengan character_id yang sama.
-        /// </summary>
         public OperationResult DeclineMatch(bool clientAcceptsOptIn)
         {
             if (CurrentSession == null) return OperationResult.Fail("Tidak ada sesi.");
@@ -268,8 +240,6 @@ namespace AlienLove.Matchmaking
             return Finalize(outcome);
         }
 
-        // ---------- internal ----------
-
         private OperationResult Finalize(MatchOutcome outcome)
         {
             outcome.resolvedOrder = outcomes.Count + 1;
@@ -299,7 +269,7 @@ namespace AlienLove.Matchmaking
                 case SessionState.ReadyToRecommend:
                     return null;
                 case SessionState.ClientReview:
-                    // Boleh langsung lanjut ke pemilihan kandidat.
+
                     CurrentSession.TryTransition(SessionState.CandidateSelection);
                     return null;
                 default:

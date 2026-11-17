@@ -1,11 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>
-    /// Satu-satunya sumber identitas karakter. Satu characterId = satu record,
-    /// jadi klien yang opt-in tidak pernah menjadi duplikat.
-    /// </summary>
     public class CharacterRepository
     {
         private readonly Dictionary<string, CharacterRecord> byId = new Dictionary<string, CharacterRecord>();

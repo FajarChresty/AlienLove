@@ -1,0 +1,18 @@
+{
+    "name": "AlienLove.UI",
+    "rootNamespace": "AlienLove.UI",
+    "references": [
+        "AlienLove.Core",
+        "AlienLove.Dummy",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

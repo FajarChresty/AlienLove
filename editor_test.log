@@ -1,0 +1,23 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.2/staging' branch; Version is '6000.2.14f1 (589824c1fc31) revision 5806116'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) 64bit CoreSingleLanguage' Language: 'en' Physical Memory: 15741 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+Date: 2026-11-16T14:12:50Z
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-FajarChresty" at "2026-11-16T14:12:50.8757517Z"
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.2.14f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\Users\ACER\Downloads\AlienLove_Matchmaking
+-runTests
+-testPlatform
+EditMode
+-testResults
+C:\Users\ACER\Downloads\AlienLove_Matchmaking\editmode-results.xml
+-logFile
+C:\Users\ACER\Downloads\AlienLove_Matchmaking\editor_test.log
+Successfully changed project path to: C:\Users\ACER\Downloads\AlienLove_Matchmaking
+C:/Users/ACER/Downloads/AlienLove_Matchmaking
+Exiting without the bug reporter. Application will terminate with return code 1

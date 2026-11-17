@@ -1,14 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking.Dummy
 {
-    /// <summary>
-    /// DATA DUMMY untuk pengembangan & testing. Seluruh folder Scripts/Dummy aman dihapus;
-    /// tidak ada script di Core atau Tests yang bergantung padanya.
-    ///
-    /// Semua id berawalan "DUMMY_". Hasil deterministik berdasarkan seed.
-    /// </summary>
     public static class DummyDataFactory
     {
         public const string IdPrefix = "DUMMY_";
@@ -24,19 +18,19 @@ namespace AlienLove.Matchmaking.Dummy
         {
             "Arven", "Belira", "Caldor", "Dessa", "Elvano", "Fenna", "Garet", "Hilya", "Iravan", "Jessara",
             "Kaelo", "Lunari", "Mavro", "Nessia", "Orvik", "Pelara", "Quenta", "Rishan", "Sorel", "Tavina",
-            "Ulrek", "Vessa", "Wendar", "Xilan", "Yorva", "Zenia", "Aldric", "Brinna", "Corvin", "Dalia"
+            "Ulrek", "Vessa", "Wendar", "Xilan", "Yorva", "Zenia", "Aldric", "Brinna", "Corvin", "Dalia",
+            "Eryndor", "Fyora", "Gorvath", "Halyn", "Ishara", "Jarek", "Krynn", "Liora", "Mirel", "Norvath",
+            "Ondra", "Pyral", "Qael", "Rorik", "Syrena", "Thalor", "Vaelin", "Xyris", "Zephyr", "Bravos"
         };
 
-        public const int ClientCount = 6;
-        public const int CandidateCount = 20;
+        public const int ClientCount = 12;
+        public const int CandidateCount = 30;
 
-        /// <summary>Isi repository + database + konten wawancara dengan data dummy.</summary>
         public static void Populate(CharacterRepository repo, CandidateDatabase db, InterviewContent interview, int seed = 1234)
         {
             var rng = new Random(seed);
             string err;
 
-            // Klien. #2 berbohong di CV, #6 tidak punya flag sama sekali.
             for (int i = 1; i <= ClientCount; i++)
             {
                 var c = CreateRandomCharacter(IdPrefix + "CLIENT_" + i.ToString("00"), Names[i - 1], rng);
@@ -46,7 +40,6 @@ namespace AlienLove.Matchmaking.Dummy
                 if (interview != null) AddInterview(interview, c);
             }
 
-            // Kandidat reguler (CV selalu jujur).
             for (int i = 1; i <= CandidateCount; i++)
             {
                 var c = CreateRandomCharacter(IdPrefix + "CAND_" + i.ToString("00"), Names[ClientCount + i - 1], rng);
@@ -55,10 +48,54 @@ namespace AlienLove.Matchmaking.Dummy
             }
         }
 
-        /// <summary>Karakter acak yang valid (trait 0-3, 3-5 tag, 2 green flag, 2 red flag).</summary>
+        public static void PopulateWithScheduler(CharacterRepository repo, CandidateDatabase db, InterviewContent interview, ProgressionScheduler scheduler, int seed = 1234)
+        {
+            var rng = new Random(seed);
+            string err;
+
+            var clientIds = new List<string>();
+            var candidateIds = new List<string>();
+
+            for (int i = 1; i <= ClientCount; i++)
+            {
+                string id = IdPrefix + "CLIENT_" + i.ToString("00");
+                clientIds.Add(id);
+                var c = CreateRandomCharacter(id, Names[i - 1], rng);
+                if (i == 2) MakeDeceptive(c, rng);
+                if (i == 6) { c.greenFlags.Clear(); c.redFlags.Clear(); }
+                repo.TryAdd(c, out err);
+                if (interview != null) AddInterview(interview, c);
+            }
+
+            for (int i = 1; i <= CandidateCount; i++)
+            {
+                string id = IdPrefix + "CAND_" + i.ToString("00");
+                candidateIds.Add(id);
+                var c = CreateRandomCharacter(id, Names[ClientCount + i - 1], rng);
+                repo.TryAdd(c, out err);
+            }
+
+            if (scheduler != null)
+            {
+                scheduler.SetupDefaultSchedule(clientIds, candidateIds);
+
+                scheduler.UnlockDay(1, db);
+            }
+            else
+            {
+                foreach (var id in candidateIds)
+                {
+                    db.RegisterRegular(id, out err);
+                }
+            }
+        }
+
+        public static readonly string[] RaceOrigins = { "Ras Biru (Aquaris)", "Ras Merah (Pyros)", "Ras Hijau (Verdant)" };
+
         public static CharacterRecord CreateRandomCharacter(string id, string name, Random rng)
         {
-            var c = new CharacterRecord { characterId = id, displayName = name, originId = "dummy_origin" };
+            string origin = RaceOrigins[Math.Abs(id.GetHashCode()) % RaceOrigins.Length];
+            var c = new CharacterRecord { characterId = id, displayName = name, originId = origin };
             for (int i = 0; i < TraitCatalog.TraitCount; i++)
             {
                 c.actualTraits[i] = rng.Next(0, 4);
@@ -78,7 +115,6 @@ namespace AlienLove.Matchmaking.Dummy
             return c;
         }
 
-        /// <summary>Beri klien CV palsu: 2 trait digeser, 1 tag asli disembunyikan, 1 tag palsu ditambahkan.</summary>
         public static void MakeDeceptive(CharacterRecord c, Random rng)
         {
             var cv = c.GetDisplayedCv().Clone();
@@ -87,7 +123,7 @@ namespace AlienLove.Matchmaking.Dummy
             {
                 int idx = rng.Next(0, TraitCatalog.TraitCount);
                 int v = cv.statedTraits[idx];
-                cv.statedTraits[idx] = v <= 1 ? v + 2 : v - 2;   // geser 2 posisi, tetap di 0-3
+                cv.statedTraits[idx] = v <= 1 ? v + 2 : v - 2;
             }
 
             if (cv.tags.Count > 0) cv.tags.RemoveAt(0);
@@ -100,7 +136,7 @@ namespace AlienLove.Matchmaking.Dummy
 
         private static void AddInterview(InterviewContent content, CharacterRecord c)
         {
-            var cv = c.GetDisplayedCv();   // pernyataan klien mengikuti CV TAMPIL (bisa palsu)
+            var cv = c.GetDisplayedCv();
             string social = TraitCatalog.GetByIndex(0).GetLabel(cv.statedTraits[0]);
             string prefSocial = TraitCatalog.GetByIndex(0).GetLabel(cv.statedPartnerPreferences[0]);
             bool lying = c.IsDeceptive;

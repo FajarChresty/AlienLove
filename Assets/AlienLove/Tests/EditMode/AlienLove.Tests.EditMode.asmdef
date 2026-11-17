@@ -3,6 +3,8 @@
     "rootNamespace": "AlienLove.Matchmaking.Tests",
     "references": [
         "AlienLove.Core",
+        "AlienLove.Dummy",
+        "AlienLove.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

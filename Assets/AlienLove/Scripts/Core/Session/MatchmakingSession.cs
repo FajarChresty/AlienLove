@@ -1,8 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>Satu sesi pemrosesan klien, dengan state machine eksplisit (Sub-GDD bab 13).</summary>
     public class MatchmakingSession
     {
         public string sessionId;
@@ -33,11 +32,11 @@ namespace AlienLove.Matchmaking
                 case SessionState.Interviewing:
                     return to == SessionState.CandidateSelection || to == SessionState.ReadyToRecommend;
                 case SessionState.ReadyToRecommend:
-                    // Evaluating = rekomendasi; ResolvingOutcome = keputusan tanpa rekomendasi (no-match)
+
                     return to == SessionState.CandidateSelection || to == SessionState.Interviewing
                         || to == SessionState.Evaluating || to == SessionState.ResolvingOutcome;
                 case SessionState.Evaluating:
-                    // kembali ke ReadyToRecommend kalau evaluasi gagal (data tidak valid)
+
                     return to == SessionState.ResolvingOutcome || to == SessionState.ReadyToRecommend;
                 case SessionState.ResolvingOutcome:
                     return to == SessionState.Completed;

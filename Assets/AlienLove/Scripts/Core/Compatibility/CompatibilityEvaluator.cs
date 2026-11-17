@@ -1,15 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>
-    /// Menghitung compatibility dua karakter (Sub-GDD bab 11). Class murni C#, tanpa UI & tanpa Unity,
-    /// deterministik: input sama selalu hasil sama.
-    ///
-    /// Skor akhir = (Trait Preference x 0.60) + (Green/Red Flag x 0.40)
-    /// Semua angka berasal dari MatchmakingConfig.
-    /// </summary>
     public class CompatibilityEvaluator
     {
         private readonly MatchmakingConfig cfg;
@@ -48,16 +41,12 @@ namespace AlienLove.Matchmaking
             return result;
         }
 
-        // ---------- 11.2 Trait Preference Compatibility (60%) ----------
-
-        /// <summary>Persen cocok satu trait: tabel[|sifat - preferensi|].</summary>
         public double CalculateTraitMatch(int actualValue, int preferredValue)
         {
             int diff = Math.Abs(actualValue - preferredValue);
             return cfg.traitMatchTable[diff];
         }
 
-        /// <summary>Rata-rata 15 trait; tiap trait = rata-rata dua arah. Semua trait berbobot sama.</summary>
         public double CalculateTraitCompatibility(CharacterRecord a, CharacterRecord b)
         {
             double sum = 0;
@@ -70,13 +59,6 @@ namespace AlienLove.Matchmaking
             return sum / TraitCatalog.TraitCount;
         }
 
-        // ---------- 11.3 Green Flag / Red Flag Compatibility (40%) ----------
-
-        /// <summary>
-        /// Skor satu arah: flag milik "seeker" dicek ke ciri ASLI milik "target".
-        /// Mulai 100%, kurangi penalti Red Flag yang terpenuhi, tambah setengah nilai Green Flag yang terpenuhi,
-        /// lalu dibatasi 0-100. Tanpa flag sama sekali = noFlagScore (100).
-        /// </summary>
         public double CalculateDirectionalFlagScore(CharacterRecord seeker, CharacterRecord target)
         {
             int greenCount = seeker.greenFlags.Count;
@@ -109,8 +91,6 @@ namespace AlienLove.Matchmaking
             return (CalculateDirectionalFlagScore(a, b) + CalculateDirectionalFlagScore(b, a)) / 2.0;
         }
 
-        // ---------- 11.1 / 11.6 Skor akhir & kategori ----------
-
         public double CombineScores(double traitScore, double flagScore)
         {
             double s = traitScore * cfg.traitWeight + flagScore * cfg.flagWeight;
@@ -138,8 +118,6 @@ namespace AlienLove.Matchmaking
                 default: return cfg.veryBadFailureMultiplier;
             }
         }
-
-        // ---------- util ----------
 
         private static string Normalize(string s)
         {

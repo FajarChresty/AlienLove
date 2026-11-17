@@ -1,18 +1,14 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>
-    /// CV yang TAMPIL ke pemain. Untuk klien yang berbohong, isinya bisa berbeda dari data asli.
-    /// Kandidat di database selalu jujur, jadi tidak memakai ini.
-    /// </summary>
     [Serializable]
     public class CvData
     {
         public List<string> tags = new List<string>();
-        public int[] statedTraits;              // null = tidak dinyatakan
-        public int[] statedPartnerPreferences;  // null = tidak dinyatakan
+        public int[] statedTraits;
+        public int[] statedPartnerPreferences;
 
         public CvData Clone()
         {
@@ -25,10 +21,6 @@ namespace AlienLove.Matchmaking
         }
     }
 
-    /// <summary>
-    /// Data lengkap satu karakter. "Actual" = kebenaran (dipakai untuk hitungan).
-    /// Trait asli dan preferensi pasangan DISIMPAN TERPISAH (Sub-GDD 4.2).
-    /// </summary>
     [Serializable]
     public class CharacterRecord
     {
@@ -36,14 +28,12 @@ namespace AlienLove.Matchmaking
         public string displayName;
         public string originId;
 
-        // --- Data asli (authoritative) ---
         public int[] actualTraits = new int[TraitCatalog.TraitCount];
         public int[] partnerPreferences = new int[TraitCatalog.TraitCount];
-        public List<string> tags = new List<string>();        // ciri asli karakter (dicek oleh flag lawan)
-        public List<string> greenFlags = new List<string>();  // yang dicari
-        public List<string> redFlags = new List<string>();    // yang dihindari
+        public List<string> tags = new List<string>();
+        public List<string> greenFlags = new List<string>();
+        public List<string> redFlags = new List<string>();
 
-        // --- Disimpan untuk nanti, BELUM dipakai di rumus bab 11 ---
         public string dealBreakerId;
         public int[] traitImportance;
         public int[] traitFlexibility;
@@ -52,7 +42,6 @@ namespace AlienLove.Matchmaking
 
         public AvailabilityStatus availability = AvailabilityStatus.Available;
 
-        // --- Kebohongan klien: CV tampil yang berbeda dari data asli ---
         public bool hasDeceptiveCv;
         public CvData displayedCv;
 
@@ -60,7 +49,6 @@ namespace AlienLove.Matchmaking
 
         public bool IsDeceptive { get { return hasDeceptiveCv && displayedCv != null; } }
 
-        /// <summary>CV yang dilihat pemain. Jujur (sama dengan data asli) kalau tidak ada CV palsu.</summary>
         public CvData GetDisplayedCv()
         {
             if (IsDeceptive) return displayedCv;

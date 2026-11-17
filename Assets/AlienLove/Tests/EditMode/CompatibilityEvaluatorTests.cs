@@ -1,4 +1,4 @@
-using NUnit.Framework;
+﻿using NUnit.Framework;
 
 namespace AlienLove.Matchmaking.Tests
 {
@@ -28,14 +28,13 @@ namespace AlienLove.Matchmaking.Tests
         [Test]
         public void TraitMatch_ChangingConfigTable_ChangesResult()
         {
-            cfg.traitMatchTable[3] = 0;   // atasan: 25% bisa jadi 0% setelah test
+            cfg.traitMatchTable[3] = 0;
             Assert.AreEqual(0.0, eval.CalculateTraitMatch(0, 3), 0.0001);
         }
 
         [Test]
         public void TraitCompatibility_PerfectMutualMatch_Is100()
         {
-            // A sifat 0, ingin pasangan 3. B sifat 3, ingin pasangan 0. Kedua arah selisih 0.
             var a = TestHelpers.Make("A", 0, 3);
             var b = TestHelpers.Make("B", 3, 0);
             Assert.AreEqual(100.0, eval.CalculateTraitCompatibility(a, b), 0.0001);
@@ -46,7 +45,7 @@ namespace AlienLove.Matchmaking.Tests
         {
             var a = TestHelpers.Make("A", 0, 0);
             var b = TestHelpers.Make("B", 3, 3);
-            // A sifat 0 vs keinginan B (3) -> 25; B sifat 3 vs keinginan A (0) -> 25
+
             Assert.AreEqual(25.0, eval.CalculateTraitCompatibility(a, b), 0.0001);
         }
 
@@ -86,7 +85,7 @@ namespace AlienLove.Matchmaking.Tests
         [Test]
         public void FinalScore_PdfExample_80_and_52_08_is_68_83()
         {
-            double flag = (200.0 / 3.0 + 37.5) / 2.0;   // 52.0833...
+            double flag = (200.0 / 3.0 + 37.5) / 2.0;
             Assert.AreEqual(68.83, eval.CombineScores(80.0, flag), 0.0001);
         }
 

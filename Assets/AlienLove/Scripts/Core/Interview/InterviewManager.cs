@@ -1,14 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>
-    /// Mengelola state wawancara per sesi per karakter (Sub-GDD 7.4 dan 7.5).
-    /// - Pertanyaan yang sama tidak memberi informasi baru berulang-ulang.
-    /// - Tidak ada penalti buatan untuk pertanyaan ulang.
-    /// - Tidak pernah mengembalikan status benar/bohong.
-    /// </summary>
     public class InterviewManager
     {
         private readonly InterviewContent content;
@@ -55,7 +49,6 @@ namespace AlienLove.Matchmaking
             string text;
             if (repeat)
             {
-                // Dipakai jawaban ulang yang ditulis penulis; kalau tidak ada, jawaban lama dipakai ulang.
                 text = !string.IsNullOrEmpty(entry.repeatAnswer) ? entry.repeatAnswer : Compose(entry);
             }
             else

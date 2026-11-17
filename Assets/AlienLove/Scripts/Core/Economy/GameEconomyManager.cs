@@ -1,0 +1,420 @@
+﻿using System;
+using UnityEngine;
+
+namespace AlienLove.Matchmaking
+{
+    public class GameEconomyManager : MonoBehaviour
+    {
+        private static GameEconomyManager instance;
+        public static GameEconomyManager Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
+                    instance = FindFirstObjectByType<GameEconomyManager>();
+                    if (instance == null)
+                    {
+                        GameObject go = new GameObject("GameEconomyManager");
+                        instance = go.AddComponent<GameEconomyManager>();
+                    }
+                }
+                return instance;
+            }
+        }
+
+        public const int DefaultStartingCredits = 40;
+        public const int WeeklyRentFee = 50;
+        public const int TotalDaysInWeek = 7;
+        public const int DefaultBaseMatchmakingFee = 15;
+        public const int DefaultSevereLawsuitPenalty = 15;
+
+        [Header("State Ekonomi")]
+        [SerializeField] private int credits = DefaultStartingCredits;
+        [SerializeField] private int currentDay = 1;
+        [SerializeField] private int currentWeek = 1;
+        [SerializeField] private DayPhase currentPhase = DayPhase.WorkHours;
+        [SerializeField] private LocationType currentLocation = LocationType.Office;
+        [SerializeField] private FoodId todayFoodEaten = FoodId.None;
+
+        [Header("Statistik Minggu Ini")]
+        [SerializeField] private int weekStartingCredits = DefaultStartingCredits;
+        [SerializeField] private int weekGrossEarnings = 0;
+        [SerializeField] private int weekFoodExpenses = 0;
+        [SerializeField] private int weekLawsuitPenalties = 0;
+        [SerializeField] private int clientsServedThisWeek = 0;
+        [SerializeField] private int successfulMatchesThisWeek = 0;
+        [SerializeField] private int daysStarved = 0;
+
+        [Header("Statistik Karir Keseluruhan")]
+        [SerializeField] private int totalLifetimeEarnings = 0;
+        [SerializeField] private int totalClientsMatched = 0;
+        [SerializeField] private int totalDaysSurvived = 1;
+
+        public event Action<int, int, string> OnCreditsChanged;
+        public event Action<int, DayPhase> OnDayOrPhaseChanged;
+        public event Action<LocationType> OnLocationChanged;
+        public event Action<FoodId, string> OnFoodConsumed;
+        public event Action<WeeklySummaryReport> OnWeeklyEvaluationTriggered;
+        public event Action<string> OnGameOverEviction;
+
+        public int Credits => credits;
+        public int CurrentDay => currentDay;
+        public int CurrentWeek => currentWeek;
+        public DayPhase CurrentPhase => currentPhase;
+        public LocationType CurrentLocation => currentLocation;
+        public FoodId TodayFoodEaten => todayFoodEaten;
+        public int WeekStartingCredits => weekStartingCredits;
+        public int WeekGrossEarnings => weekGrossEarnings;
+        public int WeekFoodExpenses => weekFoodExpenses;
+        public int WeekLawsuitPenalties => weekLawsuitPenalties;
+        public int ClientsServedThisWeek => clientsServedThisWeek;
+        public int SuccessfulMatchesThisWeek => successfulMatchesThisWeek;
+        public int DaysStarved => daysStarved;
+        public int TotalLifetimeEarnings => totalLifetimeEarnings;
+        public int TotalClientsMatched => totalClientsMatched;
+        public int TotalDaysSurvived => totalDaysSurvived;
+
+        private void Awake()
+        {
+            if (instance != null && instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            instance = this;
+        }
+
+        public int ProcessMatchOutcome(MatchOutcome outcome, int baseFee = DefaultBaseMatchmakingFee, int severePenalty = DefaultSevereLawsuitPenalty)
+        {
+            if (outcome == null) return 0;
+
+            int delta = 0;
+            string reason;
+
+            if (outcome.isSevere)
+            {
+                delta = -severePenalty;
+                credits += delta;
+                weekLawsuitPenalties += severePenalty;
+                clientsServedThisWeek++;
+                totalClientsMatched++;
+                reason = string.Format("Denda Tuntutan Hukum (Severe Failure): {0} cr", delta);
+            }
+            else if (outcome.wasNoRecommendation || outcome.category == MatchCategory.NormalFailure)
+            {
+                delta = 0;
+                clientsServedThisWeek++;
+                reason = "Hasil Matchmaking: Normal Failure / Tanpa Rekomendasi (0 cr)";
+            }
+            else if (outcome.category == MatchCategory.PerfectSuccess)
+            {
+                delta = Mathf.RoundToInt((float)(baseFee * 2.0));
+                credits += delta;
+                weekGrossEarnings += delta;
+                totalLifetimeEarnings += delta;
+                clientsServedThisWeek++;
+                successfulMatchesThisWeek++;
+                totalClientsMatched++;
+                reason = string.Format("Honor Matchmaking: Perfect Match (+{0} cr)", delta);
+            }
+            else if (outcome.category == MatchCategory.NormalSuccess)
+            {
+                delta = baseFee;
+                credits += delta;
+                weekGrossEarnings += delta;
+                totalLifetimeEarnings += delta;
+                clientsServedThisWeek++;
+                successfulMatchesThisWeek++;
+                totalClientsMatched++;
+                reason = string.Format("Honor Matchmaking: Normal Success (+{0} cr)", delta);
+            }
+            else
+            {
+                delta = Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
+                credits += delta;
+                if (delta > 0)
+                {
+                    weekGrossEarnings += delta;
+                    totalLifetimeEarnings += delta;
+                    successfulMatchesThisWeek++;
+                }
+                clientsServedThisWeek++;
+                totalClientsMatched++;
+                reason = string.Format("Honor Matchmaking: {0} ({1}{2} cr)", outcome.category, delta >= 0 ? "+" : "", delta);
+            }
+
+            OnCreditsChanged?.Invoke(credits, delta, reason);
+            return delta;
+        }
+
+        public void AddMatchmakingIncome(int amount, string details = "Honor Matchmaking")
+        {
+            if (amount <= 0) return;
+
+            credits += amount;
+            weekGrossEarnings += amount;
+            totalLifetimeEarnings += amount;
+            clientsServedThisWeek++;
+            successfulMatchesThisWeek++;
+            totalClientsMatched++;
+
+            OnCreditsChanged?.Invoke(credits, amount, details);
+        }
+
+        public bool TrySpendCredits(int amount, string reason, out string error)
+        {
+            if (amount <= 0)
+            {
+                error = null;
+                return true;
+            }
+
+            if (credits < amount)
+            {
+                error = string.Format("Kredit tidak mencukupi! Butuh {0} cr, saldo Anda {1} cr.", amount, credits);
+                return false;
+            }
+
+            credits -= amount;
+            error = null;
+            OnCreditsChanged?.Invoke(credits, -amount, reason);
+            return true;
+        }
+
+        public bool TryPurchaseActivity(string activityName, int cost, out string feedbackMessage)
+        {
+            if (cost <= 0)
+            {
+                feedbackMessage = "Biaya kegiatan tidak valid.";
+                return false;
+            }
+
+            string err;
+            if (!TrySpendCredits(cost, "Kegiatan: " + activityName, out err))
+            {
+                feedbackMessage = err;
+                return false;
+            }
+
+            feedbackMessage = string.Format("Berhasil melakukan kegiatan '{0}' (-{1} cr). Menikmati waktu santai!", activityName, cost);
+            return true;
+        }
+
+        public bool TryBuyFood(FoodId foodId, out string feedbackMessage)
+        {
+            if (foodId == FoodId.None)
+            {
+                feedbackMessage = "Pilihan makanan tidak valid.";
+                return false;
+            }
+
+            FoodDefinition def = null;
+            foreach (var item in FoodDefinition.GetCatalog())
+            {
+                if (item.foodId == foodId)
+                {
+                    def = item;
+                    break;
+                }
+            }
+
+            if (def == null)
+            {
+                feedbackMessage = "Makanan tidak ditemukan dalam katalog.";
+                return false;
+            }
+
+            if (credits < def.cost)
+            {
+                feedbackMessage = string.Format("Saldo kredit tidak cukup untuk membeli {0} ({1} cr). Saldo Anda: {2} cr.",
+                    def.displayName, def.cost, credits);
+                return false;
+            }
+
+            if (foodId == FoodId.Snack)
+            {
+                credits -= def.cost;
+                weekFoodExpenses += def.cost;
+                feedbackMessage = string.Format("Menikmati {0} (-{1} cr). Rasa renyah gurih memulihkan semangat!", def.displayName, def.cost);
+                OnCreditsChanged?.Invoke(credits, -def.cost, "Beli Snack: " + def.displayName);
+                OnFoodConsumed?.Invoke(foodId, feedbackMessage);
+                return true;
+            }
+
+            if (todayFoodEaten != FoodId.None && todayFoodEaten != FoodId.Snack)
+            {
+                feedbackMessage = string.Format("Anda sudah menyantap menu utama hari ini. Perut Anda sudah kenyang!");
+                return false;
+            }
+
+            credits -= def.cost;
+            weekFoodExpenses += def.cost;
+            todayFoodEaten = foodId;
+
+            feedbackMessage = string.Format("Berhasil membeli {0} (-{1} cr). {2}", def.displayName, def.cost, def.effectDescription);
+            OnCreditsChanged?.Invoke(credits, -def.cost, "Makan Harian: " + def.displayName);
+            OnFoodConsumed?.Invoke(foodId, feedbackMessage);
+            return true;
+        }
+
+        public void SetLocation(LocationType newLocation)
+        {
+            if (currentLocation == newLocation) return;
+            currentLocation = newLocation;
+            OnLocationChanged?.Invoke(currentLocation);
+        }
+
+        public void AdvancePhase()
+        {
+            if (currentPhase == DayPhase.WorkHours)
+            {
+                currentPhase = DayPhase.Evening;
+            }
+            else if (currentPhase == DayPhase.Evening)
+            {
+                currentPhase = DayPhase.Night;
+            }
+            else
+            {
+                SleepAndAdvanceDay();
+                return;
+            }
+
+            OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+        }
+
+        public void SleepAndAdvanceDay()
+        {
+            if (todayFoodEaten == FoodId.None)
+            {
+                daysStarved++;
+                Debug.LogWarning("[GameEconomy] Pemain tidur tanpa makan di Hari ke-" + currentDay + "!");
+            }
+
+            if (currentDay >= TotalDaysInWeek)
+            {
+                var report = GenerateWeeklyReport();
+                OnWeeklyEvaluationTriggered?.Invoke(report);
+                return;
+            }
+
+            currentDay++;
+            totalDaysSurvived++;
+            currentPhase = DayPhase.WorkHours;
+            todayFoodEaten = FoodId.None;
+
+            OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+        }
+
+        public WeeklySummaryReport GenerateWeeklyReport()
+        {
+            var report = new WeeklySummaryReport
+            {
+                weekNumber = currentWeek,
+                startingCredits = weekStartingCredits,
+                matchmakingEarnings = weekGrossEarnings,
+                foodExpenses = weekFoodExpenses,
+                otherExpenses = weekLawsuitPenalties,
+                rentFee = WeeklyRentFee,
+                finalCreditsBeforeRent = credits,
+                netBalanceAfterRent = credits - WeeklyRentFee,
+                canAffordRent = credits >= WeeklyRentFee,
+                clientsServed = clientsServedThisWeek,
+                successfulMatches = successfulMatchesThisWeek,
+                daysStarved = daysStarved
+            };
+            return report;
+        }
+
+        public bool PayRentAndStartNextWeek(out string message)
+        {
+            if (credits < WeeklyRentFee)
+            {
+                message = string.Format("Kredit Anda ({0} cr) tidak cukup untuk membayar sewa apartemen {1} cr!", credits, WeeklyRentFee);
+                TriggerEviction(message);
+                return false;
+            }
+
+            credits -= WeeklyRentFee;
+            OnCreditsChanged?.Invoke(credits, -WeeklyRentFee, "Pembayaran Sewa Mingguan");
+
+            currentWeek++;
+            currentDay = 1;
+            totalDaysSurvived++;
+            currentPhase = DayPhase.WorkHours;
+            todayFoodEaten = FoodId.None;
+
+            weekStartingCredits = credits;
+            weekGrossEarnings = 0;
+            weekFoodExpenses = 0;
+            weekLawsuitPenalties = 0;
+            clientsServedThisWeek = 0;
+            successfulMatchesThisWeek = 0;
+            daysStarved = 0;
+
+            message = string.Format("Sewa 50 cr berhasil dibayar! Selamat datang di Minggu ke-{0}.", currentWeek);
+            OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+            return true;
+        }
+
+        public void TriggerEviction(string reason)
+        {
+            Debug.LogWarning("[GameEconomy] GAME OVER: " + reason);
+            OnGameOverEviction?.Invoke(reason);
+        }
+
+        public void RestartGame()
+        {
+            credits = DefaultStartingCredits;
+            currentDay = 1;
+            currentWeek = 1;
+            currentPhase = DayPhase.WorkHours;
+            currentLocation = LocationType.Office;
+            todayFoodEaten = FoodId.None;
+
+            weekStartingCredits = DefaultStartingCredits;
+            weekGrossEarnings = 0;
+            weekFoodExpenses = 0;
+            weekLawsuitPenalties = 0;
+            clientsServedThisWeek = 0;
+            successfulMatchesThisWeek = 0;
+            daysStarved = 0;
+
+            totalLifetimeEarnings = 0;
+            totalClientsMatched = 0;
+            totalDaysSurvived = 1;
+
+            OnCreditsChanged?.Invoke(credits, 0, "Mulai Ulang Permainan");
+            OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+            OnLocationChanged?.Invoke(currentLocation);
+        }
+
+        public void RestoreEconomyState(int loadedCredits, int day, int week, DayPhase phase, LocationType location,
+            FoodId foodEaten, int weekGross, int weekFood, int weekPenalties, int clientsServed, int matchesSuccessful,
+            int starved, int totalEarnings, int totalMatched, int totalSurvived)
+        {
+            credits = loadedCredits;
+            currentDay = day;
+            currentWeek = week;
+            currentPhase = phase;
+            currentLocation = location;
+            todayFoodEaten = foodEaten;
+
+            weekGrossEarnings = weekGross;
+            weekFoodExpenses = weekFood;
+            weekLawsuitPenalties = weekPenalties;
+            clientsServedThisWeek = clientsServed;
+            successfulMatchesThisWeek = matchesSuccessful;
+            daysStarved = starved;
+
+            totalLifetimeEarnings = totalEarnings;
+            totalClientsMatched = totalMatched;
+            totalDaysSurvived = totalSurvived;
+
+            OnCreditsChanged?.Invoke(credits, 0, "Muat Status Ekonomi");
+            OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+            OnLocationChanged?.Invoke(currentLocation);
+        }
+    }
+}

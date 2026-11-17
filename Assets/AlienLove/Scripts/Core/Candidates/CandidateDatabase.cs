@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
@@ -9,11 +9,6 @@ namespace AlienLove.Matchmaking
         public CandidateSource source;
     }
 
-    /// <summary>
-    /// Database kandidat + aturan ketersediaan (Main GDD bab 7, Sub-GDD bab 8 dan 12).
-    /// Satu-satunya tempat yang boleh mengubah status ketersediaan kandidat.
-    /// Tidak ada duplikat: satu characterId hanya boleh punya satu registrasi.
-    /// </summary>
     public class CandidateDatabase
     {
         private readonly CharacterRepository repo;
@@ -30,16 +25,13 @@ namespace AlienLove.Matchmaking
         }
 
         public int RegistrationCount { get { return order.Count; } }
+        public IReadOnlyList<string> RegisteredCharacterIds => order;
 
-        // ---------- Registrasi ----------
-
-        /// <summary>Kandidat reguler masuk lewat jadwal kedatangan.</summary>
         public bool RegisterRegular(string characterId, out string error)
         {
             return Register(characterId, CandidateSource.RegularCandidate, out error);
         }
 
-        /// <summary>Klien yang setuju masuk database. Memakai character_id yang sama, tanpa membuat karakter baru.</summary>
         public bool RegisterOptIn(string clientId, out string error)
         {
             return Register(clientId, CandidateSource.OptInClient, out error);
@@ -67,8 +59,6 @@ namespace AlienLove.Matchmaking
             return true;
         }
 
-        // ---------- Query ----------
-
         public bool IsRegistered(string characterId)
         {
             return characterId != null && registrations.ContainsKey(characterId);
@@ -80,7 +70,6 @@ namespace AlienLove.Matchmaking
             return (characterId != null && registrations.TryGetValue(characterId, out r)) ? r : null;
         }
 
-        /// <summary>Terdaftar sebagai kandidat DAN statusnya Available.</summary>
         public bool IsEligible(string characterId)
         {
             if (!IsRegistered(characterId)) return false;
@@ -88,7 +77,6 @@ namespace AlienLove.Matchmaking
             return c != null && c.availability == AvailabilityStatus.Available;
         }
 
-        /// <summary>Daftar kandidat yang bisa dipilih (tanpa duplikat). excludeId = biasanya klien yang sedang diproses.</summary>
         public List<CharacterRecord> GetAvailableCandidates(string excludeId = null)
         {
             var list = new List<CharacterRecord>();
@@ -101,9 +89,6 @@ namespace AlienLove.Matchmaking
             return list;
         }
 
-        // ---------- Perubahan status (dipanggil oleh MatchmakingController) ----------
-
-        /// <summary>Match sukses: karakter tidak bisa dipilih lagi.</summary>
         public void MarkUnavailable(string characterId)
         {
             var c = repo.Get(characterId);
@@ -112,7 +97,6 @@ namespace AlienLove.Matchmaking
             c.history.Add("Unavailable after successful match");
         }
 
-        /// <summary>Gagal berat: tidak boleh kembali, apa pun sumbernya.</summary>
         public CandidateReturnDecision ApplySevereFailure(string characterId)
         {
             var c = repo.Get(characterId);
@@ -124,10 +108,6 @@ namespace AlienLove.Matchmaking
             return CandidateReturnDecision.Removed;
         }
 
-        /// <summary>
-        /// Gagal biasa. Kandidat reguler: peluang kembali = cfg.regularReturnChance (default 50%).
-        /// Klien opt-in: tidak kembali. Dipanggil SEKALI per outcome (controller mencegah roll ulang).
-        /// </summary>
         public CandidateReturnDecision ApplyOrdinaryFailure(string characterId, IRandomSource rng)
         {
             var c = repo.Get(characterId);
@@ -151,6 +131,25 @@ namespace AlienLove.Matchmaking
             c.availability = AvailabilityStatus.Removed;
             c.history.Add("Opt-in client does not return after ordinary failure");
             return CandidateReturnDecision.NotReturned;
+        }
+
+        public void RestoreCandidateState(string characterId, AvailabilityStatus status, CandidateSource source, List<string> history = null)
+        {
+            var c = repo.Get(characterId);
+            if (c == null) return;
+
+            if (!registrations.ContainsKey(characterId))
+            {
+                registrations[characterId] = new CandidateRegistration { characterId = characterId, source = source };
+                order.Add(characterId);
+            }
+
+            c.availability = status;
+            if (history != null)
+            {
+                c.history.Clear();
+                c.history.AddRange(history);
+            }
         }
     }
 }

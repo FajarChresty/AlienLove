@@ -1,8 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking.Tests
 {
-    /// <summary>Pembuat karakter kecil untuk test. Tidak memakai folder Dummy.</summary>
     public static class TestHelpers
     {
         public static CharacterRecord Make(string id, int traitValue = 0, int prefValue = 0,
@@ -21,7 +20,6 @@ namespace AlienLove.Matchmaking.Tests
         }
     }
 
-    /// <summary>Random palsu: selalu mengembalikan nilai tetap.</summary>
     public class FixedRandom : IRandomSource
     {
         private readonly double value;
@@ -34,7 +32,6 @@ namespace AlienLove.Matchmaking.Tests
         public bool IsSevere(CompatibilityResult result) { return true; }
     }
 
-    /// <summary>Merakit seluruh sistem untuk test controller.</summary>
     public class Harness
     {
         public MatchmakingConfig cfg = MatchmakingConfig.CreateDefault();
@@ -62,7 +59,6 @@ namespace AlienLove.Matchmaking.Tests
             db.RegisterRegular(c.characterId, out e);
         }
 
-        /// <summary>Jalankan sesi sampai siap rekomendasi.</summary>
         public void PrepareToRecommend(string clientId, string candidateId)
         {
             controller.StartSession(clientId);

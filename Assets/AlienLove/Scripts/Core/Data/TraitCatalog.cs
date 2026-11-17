@@ -1,12 +1,7 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 namespace AlienLove.Matchmaking
 {
-    /// <summary>
-    /// Daftar 15 trait (Trait System V1, Sub-GDD bab 5).
-    /// Semua nama & label ada di SATU tempat ini; logika lain hanya membaca dari sini.
-    /// Kalau trait berubah, edit file ini saja.
-    /// </summary>
     public static class TraitCatalog
     {
         public const int TraitCount = 15;

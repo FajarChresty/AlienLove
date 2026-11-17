@@ -1,0 +1,506 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using AlienLove.Matchmaking;
+using AlienLove.Matchmaking.Dummy;
+
+namespace AlienLove.UI
+{
+    public class MatchmakingUIPresenter : MonoBehaviour
+    {
+        [Header("Konfigurasi Data Dummy")]
+        public MatchmakingConfigAsset configAsset;
+        public int seed = 1234;
+
+        [Header("State Sesi")]
+        [SerializeField] private int currentClientIndex = 0;
+
+        private CharacterRepository repo;
+        private CandidateDatabase db;
+        private InterviewContent content;
+        private CompatibilityEvaluator evaluator;
+        private MatchmakingController controller;
+
+        private readonly List<string> clientIds = new List<string>();
+
+        private Canvas rootCanvas;
+        private Text sessionStatusText;
+        private Text clientSelectorText;
+
+        private Button tabCvBtn;
+        private Button tabInterviewBtn;
+        private Button tabCandidatesBtn;
+
+        private GameObject cvPanelObj;
+        private GameObject interviewPanelObj;
+        private GameObject candidatePanelObj;
+
+        private ProfileCardView clientProfileView;
+        private InterviewView interviewView;
+        private CandidateSelectionView candidateSelectionView;
+        private OutcomePopupView outcomePopupView;
+        private MenuModalView menuModalView;
+
+        private MainHUDView mainHUDView;
+        private LocationNavigationManager locationNavManager;
+        private WeeklySummaryModalView weeklySummaryModalView;
+        private EvictionGameOverModalView evictionGameOverModalView;
+
+        public enum TabState { ClientCv, Interview, CandidateSelection }
+        private TabState currentTab = TabState.ClientCv;
+
+        private void Awake()
+        {
+            EnsureUIHierarchy();
+        }
+
+        private void Start()
+        {
+            InitializeCoreSystem();
+            StartClientSession(currentClientIndex);
+        }
+
+        public void InitializeCoreSystem()
+        {
+            var cfg = configAsset != null ? configAsset.config : MatchmakingConfig.CreateDefault();
+
+            repo = new CharacterRepository();
+            db = new CandidateDatabase(repo, cfg);
+            content = new InterviewContent();
+            DummyDataFactory.Populate(repo, db, content, seed);
+
+            evaluator = new CompatibilityEvaluator(cfg);
+            controller = new MatchmakingController(
+                repo, db, evaluator, cfg, new SeededRandomSource(seed),
+                new SevereFailureRule(), new InterviewManager(content));
+
+            controller.OutcomeResolved += OnOutcomeResolved;
+
+            clientIds.Clear();
+            for (int i = 1; i <= DummyDataFactory.ClientCount; i++)
+            {
+                clientIds.Add(DummyDataFactory.IdPrefix + "CLIENT_" + i.ToString("00"));
+            }
+        }
+
+        private void OnOutcomeResolved(MatchOutcome outcome)
+        {
+            var client = repo.Get(outcome.clientId);
+            var cand = !string.IsNullOrEmpty(outcome.candidateId) ? repo.Get(outcome.candidateId) : null;
+
+            var eco = GameEconomyManager.Instance;
+            if (eco != null)
+            {
+                eco.ProcessMatchOutcome(outcome, baseFee: 15);
+            }
+
+            if (outcomePopupView != null)
+            {
+                outcomePopupView.ShowOutcome(outcome, client, cand);
+            }
+
+            UpdateSessionStatus();
+        }
+
+        public void StartClientSession(int clientIndex)
+        {
+            if (clientIds.Count == 0) return;
+
+            currentClientIndex = Mathf.Clamp(clientIndex, 0, clientIds.Count - 1);
+            string clientId = clientIds[currentClientIndex];
+
+            var cfg = configAsset != null ? configAsset.config : MatchmakingConfig.CreateDefault();
+            controller = new MatchmakingController(
+                repo, db, evaluator, cfg, new SeededRandomSource(seed + currentClientIndex),
+                new SevereFailureRule(), new InterviewManager(content));
+            controller.OutcomeResolved += OnOutcomeResolved;
+
+            var op = controller.StartSession(clientId);
+            if (!op.Success)
+            {
+                Debug.LogWarning("[MatchmakingUI] Mulai sesi: " + op.Error);
+            }
+
+            var clientRecord = repo.Get(clientId);
+
+            if (clientProfileView != null) clientProfileView.SetCharacter(clientRecord, showAsCv: true);
+            if (interviewView != null) interviewView.Bind(controller, clientId, clientRecord);
+            if (candidateSelectionView != null) candidateSelectionView.Bind(controller, repo, clientId, clientRecord);
+
+            if (clientSelectorText != null && clientRecord != null)
+            {
+                var avatarService = AlienAvatarService.Instance;
+                var race = avatarService.GetRace(clientRecord.originId, clientRecord.characterId);
+                clientSelectorText.text = string.Format("Klien [{0}/{1}]: {2} ({3})",
+                    currentClientIndex + 1, clientIds.Count, clientRecord.displayName, avatarService.GetRaceLabel(race));
+            }
+
+            SwitchTab(TabState.ClientCv);
+            UpdateSessionStatus();
+        }
+
+        public void NextClient()
+        {
+            if (clientIds.Count == 0) return;
+            int next = (currentClientIndex + 1) % clientIds.Count;
+            StartClientSession(next);
+        }
+
+        public void PrevClient()
+        {
+            if (clientIds.Count == 0) return;
+            int prev = (currentClientIndex - 1 + clientIds.Count) % clientIds.Count;
+            StartClientSession(prev);
+        }
+
+        public void SwitchTab(TabState tab)
+        {
+            currentTab = tab;
+
+            if (controller != null && controller.CurrentSession != null)
+            {
+                if (tab == TabState.Interview)
+                {
+                    controller.BeginInterview();
+                }
+                else if (tab == TabState.CandidateSelection)
+                {
+                    if (controller.CurrentSession.state == SessionState.ClientReview ||
+                        controller.CurrentSession.state == SessionState.Interviewing)
+                    {
+                        controller.CurrentSession.TryTransition(SessionState.CandidateSelection);
+                    }
+                }
+            }
+
+            if (cvPanelObj != null) cvPanelObj.SetActive(tab == TabState.ClientCv);
+            if (interviewPanelObj != null) interviewPanelObj.SetActive(tab == TabState.Interview);
+            if (candidatePanelObj != null) candidatePanelObj.SetActive(tab == TabState.CandidateSelection);
+
+            UpdateTabButtonStyles();
+            UpdateSessionStatus();
+        }
+
+        private void UpdateTabButtonStyles()
+        {
+            Color activeCol = UIStyleHelper.ColorPrimary;
+            Color inactiveCol = new Color(0.16f, 0.20f, 0.28f);
+
+            SetButtonColor(tabCvBtn, currentTab == TabState.ClientCv ? activeCol : inactiveCol);
+            SetButtonColor(tabInterviewBtn, currentTab == TabState.Interview ? activeCol : inactiveCol);
+            SetButtonColor(tabCandidatesBtn, currentTab == TabState.CandidateSelection ? activeCol : inactiveCol);
+        }
+
+        private void SetButtonColor(Button btn, Color c)
+        {
+            if (btn == null) return;
+            Image img = btn.GetComponent<Image>();
+            if (img != null) img.color = c;
+        }
+
+        private void ConfigureTabButton(Button btn, float width)
+        {
+            if (btn == null) return;
+            LayoutElement le = btn.GetComponent<LayoutElement>();
+            if (le != null)
+            {
+                le.minWidth = width - 20;
+                le.preferredWidth = width;
+                le.flexibleWidth = 0;
+                le.minHeight = 32;
+                le.preferredHeight = 36;
+                le.flexibleHeight = 0;
+            }
+            Text t = btn.GetComponentInChildren<Text>();
+            if (t != null)
+            {
+                t.fontSize = 13;
+                t.fontStyle = FontStyle.Bold;
+            }
+        }
+
+        private void UpdateSessionStatus()
+        {
+            if (sessionStatusText == null || controller == null || controller.CurrentSession == null) return;
+            string stateStr = controller.CurrentSession.state.ToString();
+            sessionStatusText.text = "Status Sesi: " + stateStr;
+        }
+
+        [ContextMenu("Bangun Canvas UI")]
+        public void EnsureUIHierarchy()
+        {
+            if (clientProfileView != null && interviewView != null && candidateSelectionView != null && locationNavManager != null) return;
+
+            rootCanvas = FindFirstObjectByType<Canvas>();
+            if (rootCanvas == null)
+            {
+                GameObject canvasObj = new GameObject("AlienLove_Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+                rootCanvas = canvasObj.GetComponent<Canvas>();
+                rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            }
+
+            CanvasScaler cs = rootCanvas.GetComponent<CanvasScaler>();
+            if (cs == null) cs = rootCanvas.gameObject.AddComponent<CanvasScaler>();
+            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            cs.referenceResolution = new Vector2(1920, 1080);
+            cs.matchWidthOrHeight = 0.5f;
+            cs.dynamicPixelsPerUnit = 2.5f;
+
+            string[] oldNames = { "AlienLove_RootContainer", "MainMatchmakingUI", "OutcomePopup", "MenuModal", "WeeklySummaryModal", "EvictionModal" };
+            foreach (var n in oldNames)
+            {
+                var oldObj = rootCanvas.transform.Find(n);
+                if (oldObj != null)
+                {
+                    if (Application.isPlaying) Destroy(oldObj.gameObject);
+                    else DestroyImmediate(oldObj.gameObject);
+                }
+            }
+
+            if (FindFirstObjectByType<UnityEngine.EventSystems.EventSystem>() == null)
+            {
+                GameObject esObj = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem));
+                Type inputSystemModule = Type.GetType("UnityEngine.InputSystem.UI.InputSystemUIInputModule, Unity.InputSystem");
+                if (inputSystemModule != null)
+                {
+                    esObj.AddComponent(inputSystemModule);
+                }
+                else
+                {
+                    esObj.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+                }
+            }
+
+            BuildScreenLayout(rootCanvas.transform);
+        }
+
+        private void BuildScreenLayout(Transform canvasTransform)
+        {
+            var eco = GameEconomyManager.Instance;
+
+            GameObject appRoot = new GameObject("AlienLove_RootContainer", typeof(RectTransform), typeof(VerticalLayoutGroup));
+            appRoot.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(appRoot.GetComponent<RectTransform>());
+
+            var rootVlg = appRoot.GetComponent<VerticalLayoutGroup>();
+            rootVlg.padding = new RectOffset(0, 0, 0, 0);
+            rootVlg.spacing = 0;
+            rootVlg.childControlWidth = true;
+            rootVlg.childControlHeight = true;
+            rootVlg.childForceExpandWidth = true;
+            rootVlg.childForceExpandHeight = false;
+
+            GameObject hudObj = new GameObject("MainHUD", typeof(RectTransform));
+            hudObj.transform.SetParent(appRoot.transform, false);
+            mainHUDView = hudObj.AddComponent<MainHUDView>();
+            mainHUDView.Initialize();
+
+            GameObject locationArea = new GameObject("LocationArea", typeof(RectTransform));
+            locationArea.transform.SetParent(appRoot.transform, false);
+            var lale = locationArea.AddComponent<LayoutElement>();
+            lale.flexibleHeight = 1;
+            lale.flexibleWidth = 1;
+            UIStyleHelper.SetRectFull(locationArea.GetComponent<RectTransform>());
+
+            GameObject officePanel = UIStyleHelper.CreatePanel(locationArea.transform, "MainMatchmakingUI", UIStyleHelper.ColorBgDark, new RectOffset(20, 20, 14, 14));
+            RectTransform mrt = officePanel.GetComponent<RectTransform>();
+            UIStyleHelper.SetRectFull(mrt);
+
+            VerticalLayoutGroup mvlg = officePanel.GetComponent<VerticalLayoutGroup>();
+            if (mvlg == null) mvlg = officePanel.AddComponent<VerticalLayoutGroup>();
+            mvlg.padding = new RectOffset(20, 20, 14, 14);
+            mvlg.spacing = 10;
+            mvlg.childControlWidth = true;
+            mvlg.childControlHeight = true;
+            mvlg.childForceExpandWidth = true;
+            mvlg.childForceExpandHeight = false;
+
+            GameObject topBar = new GameObject("TopBar", typeof(RectTransform), typeof(HorizontalLayoutGroup), typeof(Image));
+            topBar.transform.SetParent(officePanel.transform, false);
+            Image tbImg = topBar.GetComponent<Image>();
+            tbImg.sprite = UIStyleHelper.WhiteSprite;
+            tbImg.color = UIStyleHelper.ColorCardDark;
+            tbImg.raycastTarget = false;
+
+            HorizontalLayoutGroup tbHlg = topBar.GetComponent<HorizontalLayoutGroup>();
+            tbHlg.padding = new RectOffset(16, 16, 8, 8);
+            tbHlg.spacing = 14;
+            tbHlg.childControlWidth = true;
+            tbHlg.childControlHeight = true;
+            tbHlg.childForceExpandWidth = false;
+            tbHlg.childForceExpandHeight = false;
+
+            LayoutElement tbLe = topBar.AddComponent<LayoutElement>();
+            tbLe.minHeight = 52;
+            tbLe.preferredHeight = 54;
+
+            var titleText = UIStyleHelper.CreateText(topBar.transform, "Title", "MEJA KERJA KONSULTAN", 16, UIStyleHelper.ColorPrimary, FontStyle.Bold);
+            LayoutElement tLe = titleText.gameObject.AddComponent<LayoutElement>();
+            tLe.minWidth = 210;
+            tLe.preferredWidth = 220;
+
+            Button prevBtn = UIStyleHelper.CreateButton(topBar.transform, "PrevClientBtn", "< Klien Sebelumnya", new Color(0.2f, 0.25f, 0.35f), () =>
+            {
+                PrevClient();
+            });
+            LayoutElement pbLe = prevBtn.GetComponent<LayoutElement>();
+            pbLe.minWidth = 135;
+            pbLe.preferredWidth = 145;
+
+            clientSelectorText = UIStyleHelper.CreateText(topBar.transform, "ClientLabel", "Klien [1/6]: ...", 13, UIStyleHelper.ColorTextPrimary, FontStyle.Bold, TextAnchor.MiddleCenter);
+            LayoutElement csLe = clientSelectorText.gameObject.AddComponent<LayoutElement>();
+            csLe.flexibleWidth = 1;
+            csLe.minWidth = 220;
+
+            Button nextBtn = UIStyleHelper.CreateButton(topBar.transform, "NextClientBtn", "Klien Berikutnya >", new Color(0.2f, 0.25f, 0.35f), () =>
+            {
+                NextClient();
+            });
+            LayoutElement nbLe = nextBtn.GetComponent<LayoutElement>();
+            nbLe.minWidth = 135;
+            nbLe.preferredWidth = 145;
+
+            sessionStatusText = UIStyleHelper.CreateText(topBar.transform, "SessionStatus", "Status: Review", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold, TextAnchor.MiddleRight);
+            LayoutElement ssLe = sessionStatusText.gameObject.AddComponent<LayoutElement>();
+            ssLe.minWidth = 140;
+            ssLe.preferredWidth = 150;
+
+            Button menuBtn = UIStyleHelper.CreateButton(topBar.transform, "MenuBtn", "≡ Menu", new Color(0.24f, 0.32f, 0.44f), () =>
+            {
+                if (menuModalView != null)
+                {
+                    string cName = (repo != null && clientIds.Count > currentClientIndex) ? repo.Get(clientIds[currentClientIndex])?.displayName : "";
+                    menuModalView.Show(cName);
+                }
+            });
+            LayoutElement mble = menuBtn.GetComponent<LayoutElement>();
+            mble.minWidth = 85;
+            mble.preferredWidth = 90;
+
+            GameObject tabRow = new GameObject("TabRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            tabRow.transform.SetParent(officePanel.transform, false);
+            HorizontalLayoutGroup trHlg = tabRow.GetComponent<HorizontalLayoutGroup>();
+            trHlg.spacing = 8;
+            trHlg.childControlWidth = true;
+            trHlg.childControlHeight = true;
+            trHlg.childForceExpandWidth = false;
+            trHlg.childForceExpandHeight = false;
+
+            LayoutElement trLe = tabRow.AddComponent<LayoutElement>();
+            trLe.minHeight = 32;
+            trLe.preferredHeight = 34;
+
+            tabCvBtn = UIStyleHelper.CreateButton(tabRow.transform, "TabCv", "1. Formulir CV & Profil", UIStyleHelper.ColorPrimary, () =>
+            {
+                SwitchTab(TabState.ClientCv);
+            });
+            ConfigureTabButton(tabCvBtn, 220);
+
+            tabInterviewBtn = UIStyleHelper.CreateButton(tabRow.transform, "TabInterview", "2. Jendela Wawancara", UIStyleHelper.ColorPrimary, () =>
+            {
+                SwitchTab(TabState.Interview);
+            });
+            ConfigureTabButton(tabInterviewBtn, 210);
+
+            tabCandidatesBtn = UIStyleHelper.CreateButton(tabRow.transform, "TabCandidates", "3. Pemilihan Kandidat", UIStyleHelper.ColorPrimary, () =>
+            {
+                SwitchTab(TabState.CandidateSelection);
+            });
+            ConfigureTabButton(tabCandidatesBtn, 210);
+
+            GameObject viewsContainer = new GameObject("ViewsContainer", typeof(RectTransform));
+            viewsContainer.transform.SetParent(officePanel.transform, false);
+            LayoutElement vcLe = viewsContainer.AddComponent<LayoutElement>();
+            vcLe.flexibleHeight = 1;
+            vcLe.flexibleWidth = 1;
+
+            cvPanelObj = new GameObject("ClientProfileView", typeof(RectTransform));
+            cvPanelObj.transform.SetParent(viewsContainer.transform, false);
+            UIStyleHelper.SetRectFull(cvPanelObj.GetComponent<RectTransform>());
+            clientProfileView = cvPanelObj.AddComponent<ProfileCardView>();
+            clientProfileView.Initialize();
+
+            interviewPanelObj = new GameObject("InterviewView", typeof(RectTransform));
+            interviewPanelObj.transform.SetParent(viewsContainer.transform, false);
+            UIStyleHelper.SetRectFull(interviewPanelObj.GetComponent<RectTransform>());
+            interviewView = interviewPanelObj.AddComponent<InterviewView>();
+            interviewView.Initialize();
+
+            candidatePanelObj = new GameObject("CandidateSelectionView", typeof(RectTransform));
+            candidatePanelObj.transform.SetParent(viewsContainer.transform, false);
+            UIStyleHelper.SetRectFull(candidatePanelObj.GetComponent<RectTransform>());
+            candidateSelectionView = candidatePanelObj.AddComponent<CandidateSelectionView>();
+            candidateSelectionView.Initialize();
+
+            candidateSelectionView.OnRecommended += (candId) =>
+            {
+                Debug.Log("[MatchmakingUI] Rekomendasi dikirim untuk kandidat: " + candId);
+            };
+
+            candidateSelectionView.OnDeclined += (optIn) =>
+            {
+                Debug.Log("[MatchmakingUI] Klien ditolak (Opt-In: " + optIn + ")");
+            };
+
+            locationNavManager = locationArea.AddComponent<LocationNavigationManager>();
+            locationNavManager.Initialize(locationArea.transform, officePanel);
+
+            mainHUDView.OnLocationRequested += (loc) =>
+            {
+                if (eco != null) eco.SetLocation(loc);
+                else locationNavManager.SwitchLocation(loc);
+            };
+
+            GameObject popupObj = new GameObject("OutcomePopup", typeof(RectTransform));
+            popupObj.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(popupObj.GetComponent<RectTransform>());
+            outcomePopupView = popupObj.AddComponent<OutcomePopupView>();
+            outcomePopupView.Initialize();
+            outcomePopupView.OnNextClientRequested += NextClient;
+
+            GameObject menuObj = new GameObject("MenuModal", typeof(RectTransform));
+            menuObj.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(menuObj.GetComponent<RectTransform>());
+            menuModalView = menuObj.AddComponent<MenuModalView>();
+            menuModalView.Initialize();
+
+            GameObject weeklyObj = new GameObject("WeeklySummaryModal", typeof(RectTransform));
+            weeklyObj.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(weeklyObj.GetComponent<RectTransform>());
+            weeklySummaryModalView = weeklyObj.AddComponent<WeeklySummaryModalView>();
+            weeklySummaryModalView.Initialize();
+
+            GameObject evictionObj = new GameObject("EvictionModal", typeof(RectTransform));
+            evictionObj.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(evictionObj.GetComponent<RectTransform>());
+            evictionGameOverModalView = evictionObj.AddComponent<EvictionGameOverModalView>();
+            evictionGameOverModalView.Initialize();
+
+            if (eco != null)
+            {
+                eco.OnWeeklyEvaluationTriggered += (report) =>
+                {
+                    if (weeklySummaryModalView != null) weeklySummaryModalView.ShowReport(report);
+                };
+
+                eco.OnGameOverEviction += (reason) =>
+                {
+                    if (evictionGameOverModalView != null) evictionGameOverModalView.ShowGameOver(reason);
+                };
+            }
+
+            if (evictionGameOverModalView != null)
+            {
+                evictionGameOverModalView.OnRestartRequested += () =>
+                {
+                    StartClientSession(0);
+                    SwitchTab(TabState.ClientCv);
+                    if (locationNavManager != null) locationNavManager.SwitchLocation(LocationType.Office);
+                };
+            }
+
+            SwitchTab(TabState.ClientCv);
+        }
+    }
+}
