@@ -311,6 +311,9 @@ namespace AlienLove.UI
 
             repeatNoticeText.gameObject.SetActive(response.wasRepeat);
 
+            // Animasi potret: klien menjawab, atau menggeleng kesal bila pertanyaan diulang.
+            PortraitAnimator.React(clientAvatarImg, response.wasRepeat ? PortraitReaction.Annoyed : PortraitReaction.Talk);
+
             AddHistoryItem(questionText, response.text, response.wasRepeat);
 
             RefreshTopics();
