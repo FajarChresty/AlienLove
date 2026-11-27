@@ -35,10 +35,47 @@ namespace AlienLove.Matchmaking
             result.flagScoreBToA = CalculateDirectionalFlagScore(b, a);
             result.flagScore = (result.flagScoreAToB + result.flagScoreBToA) / 2.0;
             result.finalScore = CombineScores(result.traitScore, result.flagScore);
+
+            result.aDealBreakerViolated = IsDealBreakerViolated(a, b);
+            result.bDealBreakerViolated = IsDealBreakerViolated(b, a);
+            result.dealBreakerViolated = result.aDealBreakerViolated || result.bDealBreakerViolated;
+
+            if (result.dealBreakerViolated)
+            {
+                result.finalScore = Math.Min(result.finalScore, cfg.dealBreakerPenaltyScore);
+                if (result.finalScore < 0) result.finalScore = 0;
+                result.dealBreakerReason = BuildDealBreakerReason(a, b, result.aDealBreakerViolated, result.bDealBreakerViolated);
+            }
+
             result.category = Categorize(result.finalScore);
             result.multiplier = GetMultiplier(result.category);
             result.isValid = true;
             return result;
+        }
+
+        public bool IsDealBreakerViolated(CharacterRecord seeker, CharacterRecord target)
+        {
+            if (seeker == null || target == null) return false;
+            string db = Normalize(seeker.dealBreakerId);
+            if (string.IsNullOrEmpty(db)) return false;
+
+            var targetTags = BuildTagSet(target.tags);
+            if (db.StartsWith("!"))
+            {
+                string requiredTag = db.Substring(1).Trim();
+                return !string.IsNullOrEmpty(requiredTag) && !targetTags.Contains(requiredTag);
+            }
+            return targetTags.Contains(db);
+        }
+
+        private static string BuildDealBreakerReason(CharacterRecord a, CharacterRecord b, bool aViolated, bool bViolated)
+        {
+            var parts = new List<string>();
+            if (aViolated)
+                parts.Add(string.Format("{0} menolak keras ({1})", a.displayName ?? a.characterId, a.dealBreakerId));
+            if (bViolated)
+                parts.Add(string.Format("{0} menolak keras ({1})", b.displayName ?? b.characterId, b.dealBreakerId));
+            return "Deal-Breaker terlanggar: " + string.Join("; ", parts);
         }
 
         public double CalculateTraitMatch(int actualValue, int preferredValue)

@@ -346,9 +346,9 @@ namespace AlienLove.UI
             var tags = (showAsCv && cv != null) ? cv.tags : character.tags;
             PopulateBadgesMultiRow(tagsContainer, tags, new Color(0.18f, 0.24f, 0.35f), UIStyleHelper.ColorTextPrimary, 2);
 
-            PopulateBadgesMultiRow(greenFlagsContainer, character.greenFlags, new Color(0.08f, 0.35f, 0.20f), new Color(0.5f, 0.98f, 0.7f), 2, "✓ ");
+            PopulateBadgesMultiRow(greenFlagsContainer, character.greenFlags, new Color(0.08f, 0.35f, 0.20f), new Color(0.5f, 0.98f, 0.7f), 2, "+ ");
 
-            PopulateBadgesMultiRow(redFlagsContainer, character.redFlags, new Color(0.45f, 0.12f, 0.16f), new Color(1f, 0.65f, 0.7f), 2, "✗ ");
+            PopulateBadgesMultiRow(redFlagsContainer, character.redFlags, new Color(0.45f, 0.12f, 0.16f), new Color(1f, 0.65f, 0.7f), 2, "- ");
 
             int[] traits = (showAsCv && cv != null && cv.statedTraits != null) ? cv.statedTraits : character.actualTraits;
             int[] prefs = (showAsCv && cv != null && cv.statedPartnerPreferences != null) ? cv.statedPartnerPreferences : character.partnerPreferences;

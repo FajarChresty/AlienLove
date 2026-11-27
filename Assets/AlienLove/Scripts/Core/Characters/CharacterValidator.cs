@@ -29,7 +29,7 @@ namespace AlienLove.Matchmaking
             if (c.redFlags == null) r.errors.Add(who + ": redFlags null.");
 
             if (string.IsNullOrEmpty(c.dealBreakerId))
-                r.warnings.Add(who + ": belum punya deal-breaker (wajib tepat 1 menurut GDD, belum dipakai di rumus).");
+                r.warnings.Add(who + ": belum punya deal-breaker (wajib tepat 1).");
 
             if (c.IsDeceptive)
             {

@@ -10,6 +10,8 @@ namespace AlienLove.UI
         private Image mcPhotoImage;
         private Text mcInfoText;
         private Text feedbackNoticeText;
+        private Text audioStatusText;
+        private Button muteToggleBtn;
 
         public event Action OnResumeRequested;
 
@@ -61,7 +63,7 @@ namespace AlienLove.UI
             var title = UIStyleHelper.CreateText(headRow.transform, "MenuTitle", "Menu Agensi", 24, Color.white, FontStyle.Bold);
             title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            Button closeBtn = UIStyleHelper.CreateButton(headRow.transform, "CloseBtn", "✕ Tutup Menu", new Color(0.35f, 0.15f, 0.2f), () =>
+            Button closeBtn = UIStyleHelper.CreateButton(headRow.transform, "CloseBtn", "Tutup Menu", new Color(0.35f, 0.15f, 0.2f), () =>
             {
                 Hide();
                 if (OnResumeRequested != null) OnResumeRequested();
@@ -95,27 +97,79 @@ namespace AlienLove.UI
             lcVlg.childForceExpandWidth = true;
             lcVlg.childForceExpandHeight = false;
 
-            CreateMenuButton(leftCol.transform, "SaveBtn", "💾  Simpan Sesi (Save)", new Color(0.18f, 0.32f, 0.50f), () =>
+            CreateMenuButton(leftCol.transform, "SaveBtn", "Simpan Sesi (Save)", new Color(0.18f, 0.32f, 0.50f), () =>
             {
                 ShowFeedback("Data sesi berhasil disimpan!");
             });
 
-            CreateMenuButton(leftCol.transform, "LoadBtn", "📂  Muat Sesi (Load)", new Color(0.18f, 0.32f, 0.50f), () =>
+            CreateMenuButton(leftCol.transform, "LoadBtn", "Muat Sesi (Load)", new Color(0.18f, 0.32f, 0.50f), () =>
             {
                 ShowFeedback("Data sesi dimuat kembali.");
             });
 
-            CreateMenuButton(leftCol.transform, "SettingBtn", "⚙️  Pengaturan (Setting)", new Color(0.18f, 0.32f, 0.50f), () =>
+            CreateMenuButton(leftCol.transform, "SettingBtn", "Pengaturan Audio", new Color(0.18f, 0.32f, 0.50f), () =>
             {
-                ShowFeedback("Pengaturan Audio & Visual (1920x1080 - 60FPS).");
+                RefreshAudioStatus();
+                ShowFeedback("Gunakan kontrol Lo-Fi BGM & SFX di bawah.");
             });
 
-            CreateMenuButton(leftCol.transform, "TitleBtn", "🏠  Layar Judul (Title Screen)", new Color(0.35f, 0.22f, 0.28f), () =>
+            var audioBox = UIStyleHelper.CreatePanel(leftCol.transform, "AudioControlBox", new Color(0.06f, 0.09f, 0.14f, 0.95f), new RectOffset(8, 8, 6, 6));
+            var abLe = audioBox.AddComponent<LayoutElement>();
+            abLe.minHeight = 96;
+            abLe.preferredHeight = 104;
+            audioBox.GetComponent<VerticalLayoutGroup>().spacing = 4;
+
+            audioStatusText = UIStyleHelper.CreateText(audioBox.transform, "AudioStatus", "BGM: 55%  |  SFX: 80%", 11, UIStyleHelper.ColorTextPrimary, FontStyle.Bold, TextAnchor.MiddleCenter);
+            audioStatusText.gameObject.AddComponent<LayoutElement>().preferredHeight = 20;
+
+            var volRow = new GameObject("VolRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            volRow.transform.SetParent(audioBox.transform, false);
+            var vrHlg = volRow.GetComponent<HorizontalLayoutGroup>();
+            vrHlg.spacing = 4;
+            vrHlg.childControlWidth = true;
+            vrHlg.childControlHeight = true;
+            vrHlg.childForceExpandWidth = true;
+            volRow.AddComponent<LayoutElement>().preferredHeight = 30;
+
+            UIStyleHelper.CreateButton(volRow.transform, "BgmDown", "BGM -", new Color(0.20f, 0.25f, 0.34f), () =>
+            {
+                var am = AlienLove.Matchmaking.AudioManager.Instance;
+                am.SetBgmVolume(am.BgmVolume - 0.1f);
+                RefreshAudioStatus();
+            });
+            UIStyleHelper.CreateButton(volRow.transform, "BgmUp", "BGM +", new Color(0.20f, 0.25f, 0.34f), () =>
+            {
+                var am = AlienLove.Matchmaking.AudioManager.Instance;
+                am.SetBgmVolume(am.BgmVolume + 0.1f);
+                RefreshAudioStatus();
+            });
+            UIStyleHelper.CreateButton(volRow.transform, "SfxDown", "SFX -", new Color(0.20f, 0.25f, 0.34f), () =>
+            {
+                var am = AlienLove.Matchmaking.AudioManager.Instance;
+                am.SetSfxVolume(am.SfxVolume - 0.1f);
+                RefreshAudioStatus();
+            });
+            UIStyleHelper.CreateButton(volRow.transform, "SfxUp", "SFX +", new Color(0.20f, 0.25f, 0.34f), () =>
+            {
+                var am = AlienLove.Matchmaking.AudioManager.Instance;
+                am.SetSfxVolume(am.SfxVolume + 0.1f);
+                RefreshAudioStatus();
+            });
+
+            muteToggleBtn = UIStyleHelper.CreateButton(audioBox.transform, "MuteBtn", "Mute: OFF", new Color(0.24f, 0.28f, 0.38f), () =>
+            {
+                var am = AlienLove.Matchmaking.AudioManager.Instance;
+                am.SetMuted(!am.IsMuted);
+                RefreshAudioStatus();
+            });
+            muteToggleBtn.GetComponent<LayoutElement>().preferredHeight = 28;
+
+            CreateMenuButton(leftCol.transform, "TitleBtn", "Layar Judul (Title Screen)", new Color(0.35f, 0.22f, 0.28f), () =>
             {
                 ShowFeedback("Kembali ke Layar Judul Utama.");
             });
 
-            CreateMenuButton(leftCol.transform, "ResumeBtn", "▶  Kembali ke Meja Kerja", UIStyleHelper.ColorPrimary, () =>
+            CreateMenuButton(leftCol.transform, "ResumeBtn", "Kembali ke Meja Kerja", UIStyleHelper.ColorPrimary, () =>
             {
                 Hide();
                 if (OnResumeRequested != null) OnResumeRequested();
@@ -192,7 +246,7 @@ namespace AlienLove.UI
             var bureauText = UIStyleHelper.CreateText(quickInfoCol.transform, "Bureau", "Biro: Alien Love Matchmaking Agency", 12, UIStyleHelper.ColorTextSecondary);
             bureauText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
 
-            var repText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rep", "Reputasi: ★★★★★ (98.4% Berhasil)", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold);
+            var repText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rep", "Reputasi: Sangat Baik (98.4% Berhasil)", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold);
             repText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
 
             GameObject detailInfoBox = new GameObject("DetailInfoBox", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
@@ -233,6 +287,20 @@ namespace AlienLove.UI
             LayoutElement le = btn.GetComponent<LayoutElement>();
             le.minHeight = 44;
             le.preferredHeight = 48;
+        }
+
+        private void RefreshAudioStatus()
+        {
+            if (audioStatusText == null) return;
+            var am = AlienLove.Matchmaking.AudioManager.Instance;
+            audioStatusText.text = string.Format("Lo-Fi BGM: {0}%  |  SFX: {1}%",
+                Mathf.RoundToInt(am.BgmVolume * 100f),
+                Mathf.RoundToInt(am.SfxVolume * 100f));
+            if (muteToggleBtn != null)
+            {
+                var lbl = muteToggleBtn.GetComponentInChildren<Text>();
+                if (lbl != null) lbl.text = am.IsMuted ? "Mute: ON" : "Mute: OFF";
+            }
         }
 
         private void ShowFeedback(string msg)

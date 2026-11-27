@@ -273,7 +273,7 @@ namespace AlienLove.UI
                 string qText = topic.question;
                 bool asked = topic.alreadyAsked;
 
-                string buttonLabel = (asked ? "[✓ Sudah Diajukan]  " : "[Tanya]  ") + qText;
+                string buttonLabel = (asked ? "[Sudah Diajukan]  " : "[Tanya]  ") + qText;
                 Color btnColor = asked ? new Color(0.18f, 0.22f, 0.30f) : UIStyleHelper.ColorPrimary;
 
                 Button btn = UIStyleHelper.CreateButton(questionsContainer, "Topic_" + topicId, buttonLabel, btnColor, () =>

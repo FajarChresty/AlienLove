@@ -173,7 +173,7 @@ namespace AlienLove.UI
             bHlg.childForceExpandWidth = false;
             bHlg.childForceExpandHeight = false;
 
-            recommendButton = UIStyleHelper.CreateButton(btnRow.transform, "RecommendBtn", "✓  Rekomendasikan Pasangan Ini", UIStyleHelper.ColorSuccess, () =>
+            recommendButton = UIStyleHelper.CreateButton(btnRow.transform, "RecommendBtn", "Rekomendasikan Pasangan Ini", UIStyleHelper.ColorSuccess, () =>
             {
                 OnRecommendClicked();
             });
@@ -185,7 +185,7 @@ namespace AlienLove.UI
             recLe.minHeight = 40;
             recLe.preferredHeight = 42;
 
-            declineButton = UIStyleHelper.CreateButton(btnRow.transform, "DeclineBtn", "✕  Tolak (Tidak Ada yang Cocok)", UIStyleHelper.ColorDanger, () =>
+            declineButton = UIStyleHelper.CreateButton(btnRow.transform, "DeclineBtn", "Tolak (Tidak Ada yang Cocok)", UIStyleHelper.ColorDanger, () =>
             {
                 OnDeclineClicked();
             });

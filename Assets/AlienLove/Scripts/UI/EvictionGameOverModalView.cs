@@ -67,7 +67,7 @@ namespace AlienLove.UI
 
             statsText = UIStyleHelper.CreateText(statsBox.transform, "StatsTxt", "Memuat statistik...", 12, UIStyleHelper.ColorTextPrimary, FontStyle.Normal, TextAnchor.MiddleCenter);
 
-            restartBtn = UIStyleHelper.CreateButton(centerPanel.transform, "RestartBtn", "🔄 Mulai Ulang Permainan (Restart Game)", UIStyleHelper.ColorPrimary, () =>
+            restartBtn = UIStyleHelper.CreateButton(centerPanel.transform, "RestartBtn", "Mulai Ulang Permainan (Restart Game)", UIStyleHelper.ColorPrimary, () =>
             {
                 OnRestartClicked();
             });

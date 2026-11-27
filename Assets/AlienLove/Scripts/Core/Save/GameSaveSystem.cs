@@ -101,6 +101,19 @@ namespace AlienLove.Matchmaking
                 data.completedClientIds.AddRange(completedClients);
             }
 
+            var socialMgr = UnityEngine.Object.FindFirstObjectByType<SocialInteractionManager>();
+            if (socialMgr != null)
+            {
+                data.socialRelationships = socialMgr.GetStatesSnapshot();
+            }
+
+            var newsMgr = UnityEngine.Object.FindFirstObjectByType<NeraNewsManager>();
+            if (newsMgr != null)
+            {
+                data.lastReadNewsDay = newsMgr.LastReadDay;
+                data.readNewsDays = newsMgr.GetReadDaysSnapshot();
+            }
+
             return data;
         }
 
@@ -154,6 +167,18 @@ namespace AlienLove.Matchmaking
             if (scheduler != null)
             {
                 scheduler.RestoreProgressionState(data.currentUnlockedDay, data.unlockedClientIds, data.unlockedCandidateIds);
+            }
+
+            var socialMgr = UnityEngine.Object.FindFirstObjectByType<SocialInteractionManager>();
+            if (socialMgr != null && data.socialRelationships != null)
+            {
+                socialMgr.RestoreStates(data.socialRelationships);
+            }
+
+            var newsMgr = UnityEngine.Object.FindFirstObjectByType<NeraNewsManager>();
+            if (newsMgr != null)
+            {
+                newsMgr.RestoreState(data.lastReadNewsDay, data.readNewsDays);
             }
 
             return true;

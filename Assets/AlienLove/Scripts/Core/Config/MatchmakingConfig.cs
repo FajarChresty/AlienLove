@@ -26,6 +26,8 @@ namespace AlienLove.Matchmaking
 
         public double regularReturnChance = 0.5;
 
+        public double dealBreakerPenaltyScore = 0.0;
+
         public int scoreDecimals = 2;
 
         public static MatchmakingConfig CreateDefault() { return new MatchmakingConfig(); }

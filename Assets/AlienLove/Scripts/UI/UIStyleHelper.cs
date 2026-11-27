@@ -124,7 +124,14 @@ namespace AlienLove.UI
 
             if (onClick != null)
             {
-                btn.onClick.AddListener(() => onClick());
+                btn.onClick.AddListener(() =>
+                {
+                    if (Application.isPlaying)
+                    {
+                        AlienLove.Matchmaking.AudioManager.Instance.PlayButtonClick();
+                    }
+                    onClick();
+                });
             }
 
             return btn;

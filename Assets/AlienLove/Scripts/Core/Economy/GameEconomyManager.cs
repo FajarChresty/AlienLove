@@ -6,10 +6,16 @@ namespace AlienLove.Matchmaking
     public class GameEconomyManager : MonoBehaviour
     {
         private static GameEconomyManager instance;
+        private static bool isApplicationQuitting = false;
+
+        public static bool HasInstance => instance != null;
+
         public static GameEconomyManager Instance
         {
             get
             {
+                if (isApplicationQuitting) return instance;
+
                 if (instance == null)
                 {
                     instance = FindFirstObjectByType<GameEconomyManager>();
@@ -21,6 +27,13 @@ namespace AlienLove.Matchmaking
                 }
                 return instance;
             }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            instance = null;
+            isApplicationQuitting = false;
         }
 
         public const int DefaultStartingCredits = 40;
@@ -83,6 +96,19 @@ namespace AlienLove.Matchmaking
                 return;
             }
             instance = this;
+        }
+
+        private void OnApplicationQuit()
+        {
+            isApplicationQuitting = true;
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this)
+            {
+                instance = null;
+            }
         }
 
         public int ProcessMatchOutcome(MatchOutcome outcome, int baseFee = DefaultBaseMatchmakingFee, int severePenalty = DefaultSevereLawsuitPenalty)

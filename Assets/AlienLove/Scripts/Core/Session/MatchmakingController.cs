@@ -163,8 +163,8 @@ namespace AlienLove.Matchmaking
 
             CurrentSession.TryTransition(SessionState.ResolvingOutcome);
 
-            bool success = result.category == MatchCategory.PerfectSuccess || result.category == MatchCategory.NormalSuccess;
-            bool severe = !success && severeRule.IsSevere(result);
+            bool success = !result.dealBreakerViolated && (result.category == MatchCategory.PerfectSuccess || result.category == MatchCategory.NormalSuccess);
+            bool severe = result.dealBreakerViolated || (!success && severeRule.IsSevere(result));
 
             var returnDecision = CandidateReturnDecision.NotApplicable;
             if (success)
@@ -193,6 +193,8 @@ namespace AlienLove.Matchmaking
                 category = result.category,
                 paymentMultiplier = result.multiplier,
                 isSevere = severe,
+                dealBreakerViolated = result.dealBreakerViolated,
+                dealBreakerReason = result.dealBreakerReason,
                 hasCompatibilityScore = true,
                 traitScore = result.traitScore,
                 flagScore = result.flagScore,

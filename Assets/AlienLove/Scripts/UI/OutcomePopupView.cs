@@ -230,7 +230,7 @@ namespace AlienLove.UI
                 {
                     case MatchCategory.PerfectSuccess:
                         bannerColor = new Color(0.95f, 0.77f, 0.1f);
-                        title = "★ HASIL: KECOCOKAN SEMPURNA! ★";
+                        title = "HASIL: KECOCOKAN SEMPURNA!";
                         satisfactionBadge = "KLIEN SANGAT PUAS & BAHAGIA!";
                         satBadgeColor = new Color(0.12f, 0.65f, 0.35f);
                         quote = "Luar biasa! Kami merasa sangat terhubung dan saling melengkapi sejak awal obrolan. Pelayanan agensi ini benar-benar luar biasa!";
@@ -238,7 +238,7 @@ namespace AlienLove.UI
 
                     case MatchCategory.NormalSuccess:
                         bannerColor = UIStyleHelper.ColorSuccess;
-                        title = "✔ HASIL: PASANGAN BERHASIL!";
+                        title = "HASIL: PASANGAN BERHASIL!";
                         satisfactionBadge = "KLIEN MERASA PUAS";
                         satBadgeColor = new Color(0.12f, 0.58f, 0.32f);
                         quote = "Kencan kami berjalan cukup lancar dan menyenangkan. Kami sepakat untuk lanjut ke pertemuan berikutnya. Terima kasih atas bantuannya.";
@@ -246,7 +246,7 @@ namespace AlienLove.UI
 
                     case MatchCategory.NormalFailure:
                         bannerColor = UIStyleHelper.ColorWarning;
-                        title = "✖ HASIL: KECOCOKAN KURANG SESUAI";
+                        title = "HASIL: KECOCOKAN KURANG SESUAI";
                         satisfactionBadge = "KLIEN KECEWA (TIDAK PUAS)";
                         satBadgeColor = new Color(0.85f, 0.45f, 0.15f);
                         quote = "Hmm... sepertinya kepribadian dan gaya hidup kami terlalu berbeda. Kami berdua merasa tidak ada kecocokan.";
@@ -254,10 +254,16 @@ namespace AlienLove.UI
 
                     case MatchCategory.VeryBadFailure:
                         bannerColor = UIStyleHelper.ColorDanger;
-                        title = "⚠ HASIL: KEGAGALAN BERAT! ⚠";
-                        satisfactionBadge = "KLIEN SANGAT MARAH & TRAUMA!";
+                        title = outcome.dealBreakerViolated
+                            ? "PELANGGARAN DEAL-BREAKER FATAL!"
+                            : "HASIL: KEGAGALAN BERAT!";
+                        satisfactionBadge = outcome.dealBreakerViolated
+                            ? "PENOLAKAN FATAL (DEAL-BREAKER DILANGGAR!)"
+                            : "KLIEN SANGAT MARAH & TRAUMA!";
                         satBadgeColor = new Color(0.75f, 0.15f, 0.2f);
-                        quote = "Ini bencana total! Kami langsung bertengkar hebat saat baru bertemu! Agensi Anda benar-benar tidak profesional merekomendasikan pasangan seperti ini!";
+                        quote = outcome.dealBreakerViolated && !string.IsNullOrEmpty(outcome.dealBreakerReason)
+                            ? outcome.dealBreakerReason + ". Ini batas mutlak yang tidak bisa ditoleransi! Saya menuntut kompensasi!"
+                            : "Ini bencana total! Kami langsung bertengkar hebat saat baru bertemu! Agensi Anda benar-benar tidak profesional merekomendasikan pasangan seperti ini!";
                         break;
 
                     default:

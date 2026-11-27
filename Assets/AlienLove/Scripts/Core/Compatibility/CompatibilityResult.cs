@@ -16,5 +16,10 @@
 
         public MatchCategory category;
         public double multiplier;
+
+        public bool dealBreakerViolated;
+        public bool aDealBreakerViolated;
+        public bool bDealBreakerViolated;
+        public string dealBreakerReason;
     }
 }

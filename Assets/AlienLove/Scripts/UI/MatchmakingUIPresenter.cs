@@ -21,8 +21,14 @@ namespace AlienLove.UI
         private InterviewContent content;
         private CompatibilityEvaluator evaluator;
         private MatchmakingController controller;
+        private ProgressionScheduler progressionScheduler;
+        private GameEconomyManager boundEconomy;
 
         private readonly List<string> clientIds = new List<string>();
+
+        public ProgressionScheduler Scheduler => progressionScheduler;
+        public IReadOnlyList<string> UnlockedClientIds => clientIds;
+        public int AvailableCandidateCount => db != null ? db.GetAvailableCandidates().Count : 0;
 
         private Canvas rootCanvas;
         private Text sessionStatusText;
@@ -31,6 +37,8 @@ namespace AlienLove.UI
         private Button tabCvBtn;
         private Button tabInterviewBtn;
         private Button tabCandidatesBtn;
+        private Button finishWorkBtn;
+        private Text finishWorkBtnText;
 
         private GameObject cvPanelObj;
         private GameObject interviewPanelObj;
@@ -59,6 +67,34 @@ namespace AlienLove.UI
         {
             InitializeCoreSystem();
             StartClientSession(currentClientIndex);
+            StartCoroutine(RefreshCanvasSharpnessAfterLayout());
+        }
+
+        private System.Collections.IEnumerator RefreshCanvasSharpnessAfterLayout()
+        {
+            yield return null;
+            if (rootCanvas == null) yield break;
+
+            rootCanvas.pixelPerfect = true;
+            Canvas.ForceUpdateCanvases();
+
+            var rootRt = rootCanvas.GetComponent<RectTransform>();
+            if (rootRt != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rootRt);
+            }
+
+            var allTexts = rootCanvas.GetComponentsInChildren<Text>(true);
+            for (int i = 0; i < allTexts.Length; i++)
+            {
+                if (allTexts[i] != null)
+                {
+                    allTexts[i].FontTextureChanged();
+                    allTexts[i].SetAllDirty();
+                }
+            }
+
+            Canvas.ForceUpdateCanvases();
         }
 
         public void InitializeCoreSystem()
@@ -68,7 +104,14 @@ namespace AlienLove.UI
             repo = new CharacterRepository();
             db = new CandidateDatabase(repo, cfg);
             content = new InterviewContent();
-            DummyDataFactory.Populate(repo, db, content, seed);
+            progressionScheduler = new ProgressionScheduler();
+            DummyDataFactory.PopulateWithScheduler(repo, db, content, progressionScheduler, seed);
+
+            var eco = GameEconomyManager.Instance;
+            if (eco != null && eco.CurrentDay > 1)
+            {
+                progressionScheduler.UnlockDay(eco.CurrentDay, db);
+            }
 
             evaluator = new CompatibilityEvaluator(cfg);
             controller = new MatchmakingController(
@@ -77,11 +120,103 @@ namespace AlienLove.UI
 
             controller.OutcomeResolved += OnOutcomeResolved;
 
-            clientIds.Clear();
-            for (int i = 1; i <= DummyDataFactory.ClientCount; i++)
+            RefreshUnlockedClientList();
+            BindEconomyEvents();
+        }
+
+        private void BindEconomyEvents()
+        {
+            var eco = GameEconomyManager.Instance;
+            if (eco == null || boundEconomy == eco) return;
+
+            if (boundEconomy != null)
             {
-                clientIds.Add(DummyDataFactory.IdPrefix + "CLIENT_" + i.ToString("00"));
+                boundEconomy.OnDayOrPhaseChanged -= HandleDayOrPhaseChanged;
             }
+
+            boundEconomy = eco;
+            boundEconomy.OnDayOrPhaseChanged += HandleDayOrPhaseChanged;
+            UpdateFinishWorkButtonState(boundEconomy.CurrentPhase);
+        }
+
+        private void OnDestroy()
+        {
+            if (boundEconomy != null)
+            {
+                boundEconomy.OnDayOrPhaseChanged -= HandleDayOrPhaseChanged;
+                boundEconomy = null;
+            }
+        }
+
+        private void RefreshUnlockedClientList()
+        {
+            clientIds.Clear();
+            if (progressionScheduler == null) return;
+
+            for (int d = 1; d <= progressionScheduler.CurrentUnlockedDay; d++)
+            {
+                var dayClients = progressionScheduler.GetClientsScheduledForDay(d);
+                for (int i = 0; i < dayClients.Count; i++)
+                {
+                    string cId = dayClients[i];
+                    if (!clientIds.Contains(cId))
+                    {
+                        clientIds.Add(cId);
+                    }
+                }
+            }
+        }
+
+        private void HandleDayOrPhaseChanged(int day, DayPhase phase)
+        {
+            UpdateFinishWorkButtonState(phase);
+
+            if (phase != DayPhase.WorkHours || progressionScheduler == null || db == null) return;
+
+            if (day <= 1 && progressionScheduler.CurrentUnlockedDay > 1)
+            {
+                InitializeCoreSystem();
+                StartClientSession(0);
+                return;
+            }
+
+            int prevCount = clientIds.Count;
+            progressionScheduler.UnlockDay(day, db);
+            RefreshUnlockedClientList();
+
+            if (clientIds.Count > prevCount)
+            {
+                StartClientSession(prevCount);
+            }
+            else if (candidateSelectionView != null)
+            {
+                candidateSelectionView.RefreshCandidateList();
+            }
+        }
+
+        public void FinishWorkAndLeaveOffice()
+        {
+            var eco = GameEconomyManager.Instance;
+            if (eco != null)
+            {
+                if (eco.CurrentPhase == DayPhase.WorkHours)
+                {
+                    eco.AdvancePhase();
+                }
+                eco.SetLocation(LocationType.Downtown);
+            }
+            else if (locationNavManager != null)
+            {
+                locationNavManager.SwitchLocation(LocationType.Downtown);
+            }
+        }
+
+        private void UpdateFinishWorkButtonState(DayPhase phase)
+        {
+            if (finishWorkBtnText == null) return;
+            finishWorkBtnText.text = phase == DayPhase.WorkHours
+                ? "Tutup Kantor / Selesai Kerja"
+                : "Ke Pusat Kota (Kantor Tutup)";
         }
 
         private void OnOutcomeResolved(MatchOutcome outcome)
@@ -93,6 +228,14 @@ namespace AlienLove.UI
             if (eco != null)
             {
                 eco.ProcessMatchOutcome(outcome, baseFee: 15);
+            }
+
+            if (Application.isPlaying)
+            {
+                if (outcome.isSevere) AudioManager.Instance.PlayLawsuitPenalty();
+                else if (outcome.category == MatchCategory.PerfectSuccess) AudioManager.Instance.PlayMatchPerfect();
+                else if (outcome.category == MatchCategory.NormalSuccess) AudioManager.Instance.PlayMatchSuccess();
+                else AudioManager.Instance.PlayMatchFailure();
             }
 
             if (outcomePopupView != null)
@@ -239,6 +382,7 @@ namespace AlienLove.UI
                 rootCanvas = canvasObj.GetComponent<Canvas>();
                 rootCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
             }
+            rootCanvas.pixelPerfect = true;
 
             CanvasScaler cs = rootCanvas.GetComponent<CanvasScaler>();
             if (cs == null) cs = rootCanvas.gameObject.AddComponent<CanvasScaler>();
@@ -366,7 +510,22 @@ namespace AlienLove.UI
             ssLe.minWidth = 140;
             ssLe.preferredWidth = 150;
 
-            Button menuBtn = UIStyleHelper.CreateButton(topBar.transform, "MenuBtn", "≡ Menu", new Color(0.24f, 0.32f, 0.44f), () =>
+            finishWorkBtn = UIStyleHelper.CreateButton(topBar.transform, "FinishWorkBtn", "Tutup Kantor / Selesai Kerja", new Color(0.75f, 0.42f, 0.14f), () =>
+            {
+                FinishWorkAndLeaveOffice();
+            });
+            LayoutElement fwLe = finishWorkBtn.GetComponent<LayoutElement>();
+            fwLe.minWidth = 195;
+            fwLe.preferredWidth = 215;
+            finishWorkBtnText = finishWorkBtn.GetComponentInChildren<Text>();
+            if (finishWorkBtnText != null)
+            {
+                finishWorkBtnText.fontSize = 12;
+                finishWorkBtnText.fontStyle = FontStyle.Bold;
+            }
+            UpdateFinishWorkButtonState(eco != null ? eco.CurrentPhase : DayPhase.WorkHours);
+
+            Button menuBtn = UIStyleHelper.CreateButton(topBar.transform, "MenuBtn", "Menu", new Color(0.24f, 0.32f, 0.44f), () =>
             {
                 if (menuModalView != null)
                 {
@@ -481,11 +640,13 @@ namespace AlienLove.UI
             {
                 eco.OnWeeklyEvaluationTriggered += (report) =>
                 {
+                    if (Application.isPlaying) AudioManager.Instance.PlayRentPaid();
                     if (weeklySummaryModalView != null) weeklySummaryModalView.ShowReport(report);
                 };
 
                 eco.OnGameOverEviction += (reason) =>
                 {
+                    if (Application.isPlaying) AudioManager.Instance.PlayLawsuitPenalty();
                     if (evictionGameOverModalView != null) evictionGameOverModalView.ShowGameOver(reason);
                 };
             }
@@ -494,6 +655,7 @@ namespace AlienLove.UI
             {
                 evictionGameOverModalView.OnRestartRequested += () =>
                 {
+                    InitializeCoreSystem();
                     StartClientSession(0);
                     SwitchTab(TabState.ClientCv);
                     if (locationNavManager != null) locationNavManager.SwitchLocation(LocationType.Office);

@@ -108,8 +108,8 @@ namespace AlienLove.UI
             {
                 sb.AppendLine(string.Format("• Sisa Laba Bersih Simpanan   : +{0} cr", report.netBalanceAfterRent));
                 sb.AppendLine("\nCatatan Otoritas Hunian:");
-                sb.AppendLine("✓ Pembayaran sewa diterima tepat waktu.");
-                sb.AppendLine("✓ Izin operasional agensi diperpanjang untuk 1 minggu ke depan.");
+                sb.AppendLine("[OK] Pembayaran sewa diterima tepat waktu.");
+                sb.AppendLine("[OK] Izin operasional agensi diperpanjang untuk 1 minggu ke depan.");
 
                 if (finalStatusText != null)
                 {
@@ -127,8 +127,8 @@ namespace AlienLove.UI
             {
                 sb.AppendLine(string.Format("• DEFISIT / KEKURANGAN SEWA   : {0} cr", report.netBalanceAfterRent));
                 sb.AppendLine("\nCatatan Otoritas Hunian:");
-                sb.AppendLine("✗ Saldo kredit Anda tidak mencukupi untuk melunasi sewa 50 cr.");
-                sb.AppendLine("✗ Surat perintah pengosongan tempat (Eviction Notice) diterbitkan.");
+                sb.AppendLine("[GAGAL] Saldo kredit Anda tidak mencukupi untuk melunasi sewa 50 cr.");
+                sb.AppendLine("[GAGAL] Surat perintah pengosongan tempat (Eviction Notice) diterbitkan.");
 
                 if (finalStatusText != null)
                 {

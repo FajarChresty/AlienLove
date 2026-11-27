@@ -71,19 +71,19 @@ namespace AlienLove.UI
             spacer.transform.SetParent(transform, false);
             spacer.GetComponent<LayoutElement>().flexibleWidth = 1;
 
-            navOfficeBtn = UIStyleHelper.CreateButton(transform, "NavOffice", "🏢 Kantor", UIStyleHelper.ColorPrimary, () =>
+            navOfficeBtn = UIStyleHelper.CreateButton(transform, "NavOffice", "Kantor", UIStyleHelper.ColorPrimary, () =>
             {
                 OnLocationRequested?.Invoke(LocationType.Office);
             });
             SetNavBtnWidth(navOfficeBtn, 95);
 
-            navDowntownBtn = UIStyleHelper.CreateButton(transform, "NavDowntown", "🏙️ Kota/Kafe", new Color(0.18f, 0.25f, 0.38f), () =>
+            navDowntownBtn = UIStyleHelper.CreateButton(transform, "NavDowntown", "Kota/Kafe", new Color(0.18f, 0.25f, 0.38f), () =>
             {
                 OnLocationRequested?.Invoke(LocationType.Downtown);
             });
             SetNavBtnWidth(navDowntownBtn, 105);
 
-            navHomeBtn = UIStyleHelper.CreateButton(transform, "NavHome", "🏠 Rumah", new Color(0.28f, 0.24f, 0.18f), () =>
+            navHomeBtn = UIStyleHelper.CreateButton(transform, "NavHome", "Rumah", new Color(0.28f, 0.24f, 0.18f), () =>
             {
                 OnLocationRequested?.Invoke(LocationType.Home);
             });
@@ -141,23 +141,23 @@ namespace AlienLove.UI
                 switch (eco.TodayFoodEaten)
                 {
                     case FoodId.Simple:
-                        foodStatusText.text = "🍽️ Makan: Ransum (2 cr)";
+                        foodStatusText.text = "Makan: Ransum (2 cr)";
                         foodStatusText.color = UIStyleHelper.ColorWarning;
                         break;
                     case FoodId.Standard:
-                        foodStatusText.text = "🍽️ Makan: Hidroponik (4 cr)";
+                        foodStatusText.text = "Makan: Hidroponik (4 cr)";
                         foodStatusText.color = UIStyleHelper.ColorSuccess;
                         break;
                     case FoodId.Premium:
-                        foodStatusText.text = "🍽️ Makan: Premium (7 cr)";
+                        foodStatusText.text = "Makan: Premium (7 cr)";
                         foodStatusText.color = new Color(0.85f, 0.45f, 0.95f);
                         break;
                     case FoodId.Snack:
-                        foodStatusText.text = "🍽️ Makan: Snack Saja";
+                        foodStatusText.text = "Makan: Snack Saja";
                         foodStatusText.color = UIStyleHelper.ColorWarning;
                         break;
                     default:
-                        foodStatusText.text = "⚠️ Makan: Belum Makan!";
+                        foodStatusText.text = "Makan: Belum Makan!";
                         foodStatusText.color = UIStyleHelper.ColorDanger;
                         break;
                 }
@@ -168,12 +168,12 @@ namespace AlienLove.UI
                 int remaining = Mathf.Max(0, 50 - eco.Credits);
                 if (remaining == 0)
                 {
-                    rentTargetText.text = "🏠 Sewa: 50 cr (Aman!)";
+                    rentTargetText.text = "Sewa: 50 cr (Aman!)";
                     rentTargetText.color = UIStyleHelper.ColorSuccess;
                 }
                 else
                 {
-                    rentTargetText.text = string.Format("🏠 Sewa: 50 cr (Kurang {0} cr)", remaining);
+                    rentTargetText.text = string.Format("Sewa: 50 cr (Kurang {0} cr)", remaining);
                     rentTargetText.color = new Color(0.95f, 0.60f, 0.55f);
                 }
             }

@@ -458,5 +458,56 @@ namespace AlienLove.Matchmaking.Tests
 
             Assert.DoesNotThrow(() => gov.ShowGameOver("Saldo tidak cukup"));
         }
+
+        [Test]
+        public void MatchmakingUIPresenter_IntegratesProgressionScheduler_Day1Has2ClientsAnd8Candidates()
+        {
+            var ecoObj = new GameObject("TestEconomy");
+            ecoObj.transform.SetParent(testRoot.transform);
+            var eco = ecoObj.AddComponent<GameEconomyManager>();
+
+            var presenterObj = new GameObject("TestPresenter");
+            presenterObj.transform.SetParent(testRoot.transform);
+            var presenter = presenterObj.AddComponent<MatchmakingUIPresenter>();
+            presenter.InitializeCoreSystem();
+
+            Assert.IsNotNull(presenter.Scheduler);
+            Assert.AreEqual(1, presenter.Scheduler.CurrentUnlockedDay);
+            Assert.AreEqual(2, presenter.UnlockedClientIds.Count, "Hari 1 harus hanya membuka 2 klien");
+            Assert.AreEqual(8, presenter.AvailableCandidateCount, "Hari 1 harus hanya membuka 8 kandidat");
+
+            eco.SleepAndAdvanceDay();
+
+            Assert.AreEqual(2, eco.CurrentDay);
+            Assert.AreEqual(2, presenter.Scheduler.CurrentUnlockedDay);
+            Assert.AreEqual(4, presenter.UnlockedClientIds.Count, "Hari 2 harus menambah 2 klien (total 4)");
+            Assert.AreEqual(12, presenter.AvailableCandidateCount, "Hari 2 harus menambah 4 kandidat (total 12)");
+        }
+
+        [Test]
+        public void MatchmakingUIPresenter_FinishWorkAndLeaveOffice_AdvancesPhaseAndMovesToDowntown()
+        {
+            var ecoObj = new GameObject("TestEconomy");
+            ecoObj.transform.SetParent(testRoot.transform);
+            var eco = ecoObj.AddComponent<GameEconomyManager>();
+
+            var presenterObj = new GameObject("TestPresenter");
+            presenterObj.transform.SetParent(testRoot.transform);
+            var presenter = presenterObj.AddComponent<MatchmakingUIPresenter>();
+            presenter.InitializeCoreSystem();
+
+            Assert.AreEqual(DayPhase.WorkHours, eco.CurrentPhase);
+            Assert.AreEqual(LocationType.Office, eco.CurrentLocation);
+
+            presenter.FinishWorkAndLeaveOffice();
+
+            Assert.AreEqual(DayPhase.Evening, eco.CurrentPhase, "Tombol Tutup Kantor harus memajukan fase ke Evening");
+            Assert.AreEqual(LocationType.Downtown, eco.CurrentLocation, "Pemain harus berpindah ke Downtown setelah tutup kantor");
+
+            presenter.FinishWorkAndLeaveOffice();
+
+            Assert.AreEqual(DayPhase.Evening, eco.CurrentPhase, "Menekan lagi saat sudah Evening tidak boleh melompat ke Night");
+            Assert.AreEqual(LocationType.Downtown, eco.CurrentLocation);
+        }
     }
 }

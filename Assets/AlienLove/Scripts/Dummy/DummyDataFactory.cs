@@ -111,7 +111,7 @@ namespace AlienLove.Matchmaking.Dummy
             c.greenFlags.Add(pool[0]); c.greenFlags.Add(pool[1]);
             c.redFlags.Add(pool[2]); c.redFlags.Add(pool[3]);
 
-            c.dealBreakerId = "dummy_dealbreaker";
+            c.dealBreakerId = pool[4];
             return c;
         }
 

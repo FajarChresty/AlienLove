@@ -13,6 +13,8 @@
         public MatchCategory category;
         public double paymentMultiplier;
         public bool isSevere;
+        public bool dealBreakerViolated;
+        public string dealBreakerReason;
 
         public bool hasCompatibilityScore;
         public double traitScore;

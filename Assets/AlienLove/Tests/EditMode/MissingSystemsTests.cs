@@ -1,0 +1,158 @@
+using NUnit.Framework;
+using UnityEngine;
+using AlienLove.Matchmaking;
+using AlienLove.UI;
+
+namespace AlienLove.Matchmaking.Tests
+{
+    [TestFixture]
+    public class MissingSystemsTests
+    {
+        private GameObject testRoot;
+
+        [SetUp]
+        public void SetUp()
+        {
+            testRoot = new GameObject("MissingSystems_TestRoot");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (testRoot != null) Object.DestroyImmediate(testRoot);
+        }
+
+        [Test]
+        public void DealBreaker_ViolationForcesFatalFailureAndLawsuit()
+        {
+            var cfg = MatchmakingConfig.CreateDefault();
+            var eval = new CompatibilityEvaluator(cfg);
+
+            var a = TestHelpers.Make("A", 2, 2, new[] { "loves_kids" }, new[] { "good_cook" }, null);
+            a.dealBreakerId = "smokes";
+
+            var b = TestHelpers.Make("B", 2, 2, new[] { "good_cook", "smokes" }, new[] { "loves_kids" }, null);
+            b.dealBreakerId = "messy";
+
+            var res = eval.Evaluate(a, b);
+            Assert.IsTrue(res.isValid);
+            Assert.IsTrue(res.dealBreakerViolated);
+            Assert.IsTrue(res.aDealBreakerViolated);
+            Assert.IsFalse(res.bDealBreakerViolated);
+            Assert.AreEqual(0.0, res.finalScore, 0.0001);
+            Assert.AreEqual(MatchCategory.VeryBadFailure, res.category);
+            Assert.AreEqual(-2.0, res.multiplier, 0.0001);
+            Assert.IsNotEmpty(res.dealBreakerReason);
+
+            var h = new Harness(0.0, new SevereFailureRule());
+            h.AddClient(a);
+            h.AddRegularCandidate(b);
+            h.PrepareToRecommend("A", "B");
+            var op = h.controller.Recommend("B");
+            Assert.IsTrue(op.Success);
+            Assert.IsTrue(h.controller.LastOutcome.dealBreakerViolated);
+            Assert.IsTrue(h.controller.LastOutcome.isSevere);
+            Assert.AreEqual(AvailabilityStatus.Removed, b.availability);
+        }
+
+        [Test]
+        public void DealBreaker_NegatedTagTriggersWhenPartnerLacksTag()
+        {
+            var cfg = MatchmakingConfig.CreateDefault();
+            var eval = new CompatibilityEvaluator(cfg);
+
+            var a = TestHelpers.Make("A", 2, 2);
+            a.dealBreakerId = "!loves_kids";
+
+            var b = TestHelpers.Make("B", 2, 2, new[] { "gamer" });
+            var res = eval.Evaluate(a, b);
+            Assert.IsTrue(res.dealBreakerViolated);
+            Assert.AreEqual(0.0, res.finalScore, 0.0001);
+        }
+
+        [Test]
+        public void NeraNews_Has7DaysAndEscalatingThreat()
+        {
+            var entries = NeraNewsCatalog.GetAllDemoEntries();
+            Assert.AreEqual(7, entries.Count);
+            Assert.Less(entries[0].threatLevelPercent, entries[6].threatLevelPercent);
+
+            var newsMgr = testRoot.AddComponent<NeraNewsManager>();
+            Assert.IsTrue(newsMgr.HasUnreadNewsToday());
+            newsMgr.MarkDayAsRead(1);
+            Assert.IsFalse(newsMgr.HasUnreadNewsToday());
+
+            var newsObj = new GameObject("NeraNewsView", typeof(RectTransform));
+            newsObj.transform.SetParent(testRoot.transform);
+            var view = newsObj.AddComponent<NeraNewsView>();
+            Assert.DoesNotThrow(() => view.Initialize());
+            Assert.DoesNotThrow(() => view.RefreshView());
+        }
+
+        [Test]
+        public void SocialSystem_Has5PersonalCharactersAndHandlesPaidActivities()
+        {
+            var all = PersonalCharacterCatalog.GetAll();
+            Assert.AreEqual(5, all.Count, "Demo harus memiliki tepat 5 karakter personal penting.");
+
+            int romanceCount = 0;
+            foreach (var c in all)
+            {
+                if (c.isRomanceInterest) romanceCount++;
+                Assert.AreEqual(3, c.simpleActivityCost, "Simple social activity harus 3 credits (GDD Bab 8.5).");
+                Assert.IsTrue(c.specialActivityCost >= 6 && c.specialActivityCost <= 10,
+                    "Special character activity harus 6-10 credits (GDD Bab 8.5).");
+            }
+            Assert.GreaterOrEqual(romanceCount, 2, "Minimal 2 calon kenalan/potensi romance.");
+
+            var eco = testRoot.AddComponent<GameEconomyManager>();
+            var socialMgr = testRoot.AddComponent<SocialInteractionManager>();
+
+            string dlg;
+            Assert.IsTrue(socialMgr.TryInteract("NPC_LYRA", SocialActivityType.FreeChat, out dlg));
+            Assert.AreEqual(40, eco.Credits);
+            Assert.AreEqual(3, socialMgr.GetState("NPC_LYRA").bondPoints);
+
+            Assert.IsTrue(socialMgr.TryInteract("NPC_LYRA", SocialActivityType.SimpleSocial, out dlg));
+            Assert.AreEqual(37, eco.Credits);
+            Assert.AreEqual(15, socialMgr.GetState("NPC_LYRA").bondPoints);
+
+            Assert.IsFalse(socialMgr.TryInteract("NPC_LYRA", SocialActivityType.SpecialCharacter, out dlg),
+                "Tidak boleh melakukan 2 kegiatan berbayar di hari yang sama untuk NPC yang sama.");
+
+            Assert.IsTrue(socialMgr.TryInteract("NPC_SERA", SocialActivityType.SpecialCharacter, out dlg));
+            Assert.AreEqual(29, eco.Credits);
+            Assert.AreEqual(25, socialMgr.GetState("NPC_SERA").bondPoints);
+
+            var viewObj = new GameObject("SocialDistrictView", typeof(RectTransform));
+            viewObj.transform.SetParent(testRoot.transform);
+            var view = viewObj.AddComponent<SocialDistrictView>();
+            Assert.DoesNotThrow(() => view.Initialize());
+            Assert.DoesNotThrow(() => view.SelectNpc("NPC_BRAM"));
+        }
+
+        [Test]
+        public void AudioManager_InitializesVolumeAndClips()
+        {
+            var audioObj = new GameObject("AudioMgrTest");
+            audioObj.transform.SetParent(testRoot.transform);
+            var audio = audioObj.AddComponent<AudioManager>();
+
+            audio.SetMasterVolume(0.7f);
+            audio.SetBgmVolume(0.5f);
+            audio.SetSfxVolume(0.9f);
+            audio.SetMuted(true);
+
+            Assert.AreEqual(0.7f, audio.MasterVolume, 0.001f);
+            Assert.AreEqual(0.5f, audio.BgmVolume, 0.001f);
+            Assert.AreEqual(0.9f, audio.SfxVolume, 0.001f);
+            Assert.IsTrue(audio.IsMuted);
+
+            audio.SetMuted(false);
+            Assert.DoesNotThrow(() => audio.StartBgmForLocation(LocationType.Downtown));
+            Assert.DoesNotThrow(() => audio.PlayButtonClick());
+            Assert.DoesNotThrow(() => audio.PlayMatchPerfect());
+            Assert.DoesNotThrow(() => audio.PlayLawsuitPenalty());
+        }
+    }
+}
