@@ -48,7 +48,7 @@ namespace AlienLove.Matchmaking
             }
 
             result.category = Categorize(result.finalScore);
-            result.multiplier = GetMultiplier(result.category);
+            result.multiplier = GetMultiplier(result.finalScore);
             result.isValid = true;
             return result;
         }
@@ -140,9 +140,18 @@ namespace AlienLove.Matchmaking
         public MatchCategory Categorize(double finalScore)
         {
             if (finalScore >= cfg.perfectMin) return MatchCategory.PerfectSuccess;
-            if (finalScore >= cfg.normalSuccessMin) return MatchCategory.NormalSuccess;
+            if (finalScore >= cfg.partialSuccessMin) return MatchCategory.NormalSuccess;
             if (finalScore >= cfg.normalFailureMin) return MatchCategory.NormalFailure;
             return MatchCategory.VeryBadFailure;
+        }
+
+        public double GetMultiplier(double finalScore)
+        {
+            if (finalScore >= cfg.perfectMin) return cfg.perfectMultiplier;
+            if (finalScore >= cfg.normalSuccessMin) return cfg.normalSuccessMultiplier;
+            if (finalScore >= cfg.partialSuccessMin) return cfg.partialSuccessMultiplier;
+            if (finalScore >= cfg.normalFailureMin) return cfg.normalFailureMultiplier;
+            return cfg.veryBadFailureMultiplier;
         }
 
         public double GetMultiplier(MatchCategory category)

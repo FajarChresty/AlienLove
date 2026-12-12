@@ -25,9 +25,11 @@ namespace AlienLove.UI
         private GameEconomyManager boundEconomy;
 
         private readonly List<string> clientIds = new List<string>();
+        private readonly HashSet<string> completedClientIds = new HashSet<string>();
 
         public ProgressionScheduler Scheduler => progressionScheduler;
         public IReadOnlyList<string> UnlockedClientIds => clientIds;
+        public IReadOnlyCollection<string> CompletedClientIds => completedClientIds;
         public int AvailableCandidateCount => db != null ? db.GetAvailableCandidates().Count : 0;
 
         private Canvas rootCanvas;
@@ -105,12 +107,25 @@ namespace AlienLove.UI
             db = new CandidateDatabase(repo, cfg);
             content = new InterviewContent();
             progressionScheduler = new ProgressionScheduler();
+            completedClientIds.Clear();
             DummyDataFactory.PopulateWithScheduler(repo, db, content, progressionScheduler, seed);
 
             var eco = GameEconomyManager.Instance;
-            if (eco != null && eco.CurrentDay > 1)
+            if (eco != null)
             {
-                progressionScheduler.UnlockDay(eco.CurrentDay, db);
+                var cal = CalendarManager.Instance;
+                if (cal != null)
+                {
+                    cal.SyncFromEconomy(eco.CurrentDay, eco.CurrentWeek, eco.CurrentPhase);
+                }
+                if (eco.CurrentPhase == DayPhase.WorkHours && eco.CurrentLocation != LocationType.Office)
+                {
+                    eco.SetLocation(LocationType.Office);
+                }
+                if (eco.CurrentDay > 1)
+                {
+                    progressionScheduler.UnlockDay(eco.CurrentDay, db);
+                }
             }
 
             evaluator = new CompatibilityEvaluator(cfg);
@@ -153,9 +168,14 @@ namespace AlienLove.UI
             clientIds.Clear();
             if (progressionScheduler == null) return;
 
-            for (int d = 1; d <= progressionScheduler.CurrentUnlockedDay; d++)
+            int activeDay = boundEconomy != null
+                ? boundEconomy.CurrentDay
+                : (GameEconomyManager.HasInstance ? GameEconomyManager.Instance.CurrentDay : progressionScheduler.CurrentUnlockedDay);
+            if (activeDay < 1) activeDay = progressionScheduler.CurrentUnlockedDay;
+
+            for (int day = 1; day <= activeDay; day++)
             {
-                var dayClients = progressionScheduler.GetClientsScheduledForDay(d);
+                var dayClients = progressionScheduler.GetClientsScheduledForDay(day);
                 for (int i = 0; i < dayClients.Count; i++)
                 {
                     string cId = dayClients[i];
@@ -167,6 +187,66 @@ namespace AlienLove.UI
             }
         }
 
+        private int CountRemainingActiveClients()
+        {
+            int count = 0;
+            for (int i = 0; i < clientIds.Count; i++)
+            {
+                if (!completedClientIds.Contains(clientIds[i])) count++;
+            }
+            return count;
+        }
+
+        private int FindNextActiveClientIndex(int startIndex, int step)
+        {
+            if (clientIds.Count == 0) return -1;
+            for (int offset = 1; offset <= clientIds.Count; offset++)
+            {
+                int idx = ((startIndex + offset * step) % clientIds.Count + clientIds.Count) % clientIds.Count;
+                if (!completedClientIds.Contains(clientIds[idx]))
+                {
+                    return idx;
+                }
+            }
+            return -1;
+        }
+
+        private void StartFirstActiveClient()
+        {
+            if (clientIds.Count == 0)
+            {
+                if (clientSelectorText != null)
+                    clientSelectorText.text = "Tidak ada klien terjadwal hari ini.";
+                return;
+            }
+
+            int firstActive = -1;
+            for (int i = 0; i < clientIds.Count; i++)
+            {
+                if (!completedClientIds.Contains(clientIds[i]))
+                {
+                    firstActive = i;
+                    break;
+                }
+            }
+
+            if (firstActive >= 0)
+            {
+                StartClientSession(firstActive);
+            }
+            else
+            {
+                UpdateAllClientsCompletedLabel();
+            }
+        }
+
+        private void UpdateAllClientsCompletedLabel()
+        {
+            if (clientSelectorText == null) return;
+            int day = boundEconomy != null ? boundEconomy.CurrentDay : 1;
+            clientSelectorText.text = string.Format("Semua klien Hari {0} selesai dilayani! (Tutup Kantor)", day);
+        }
+
         private void HandleDayOrPhaseChanged(int day, DayPhase phase)
         {
             UpdateFinishWorkButtonState(phase);
@@ -176,19 +256,15 @@ namespace AlienLove.UI
             if (day <= 1 && progressionScheduler.CurrentUnlockedDay > 1)
             {
                 InitializeCoreSystem();
-                StartClientSession(0);
+                StartFirstActiveClient();
                 return;
             }
 
-            int prevCount = clientIds.Count;
             progressionScheduler.UnlockDay(day, db);
             RefreshUnlockedClientList();
+            StartFirstActiveClient();
 
-            if (clientIds.Count > prevCount)
-            {
-                StartClientSession(prevCount);
-            }
-            else if (candidateSelectionView != null)
+            if (candidateSelectionView != null)
             {
                 candidateSelectionView.RefreshCandidateList();
             }
@@ -224,6 +300,11 @@ namespace AlienLove.UI
             var client = repo.Get(outcome.clientId);
             var cand = !string.IsNullOrEmpty(outcome.candidateId) ? repo.Get(outcome.candidateId) : null;
 
+            if (!string.IsNullOrEmpty(outcome.clientId))
+            {
+                completedClientIds.Add(outcome.clientId);
+            }
+
             var eco = GameEconomyManager.Instance;
             if (eco != null)
             {
@@ -241,6 +322,11 @@ namespace AlienLove.UI
             if (outcomePopupView != null)
             {
                 outcomePopupView.ShowOutcome(outcome, client, cand);
+            }
+
+            if (CountRemainingActiveClients() == 0)
+            {
+                UpdateAllClientsCompletedLabel();
             }
 
             UpdateSessionStatus();
@@ -275,8 +361,11 @@ namespace AlienLove.UI
             {
                 var avatarService = AlienAvatarService.Instance;
                 var race = avatarService.GetRace(clientRecord.originId, clientRecord.characterId);
-                clientSelectorText.text = string.Format("Klien [{0}/{1}]: {2} ({3})",
-                    currentClientIndex + 1, clientIds.Count, clientRecord.displayName, avatarService.GetRaceLabel(race));
+                int remaining = CountRemainingActiveClients();
+                bool isDone = completedClientIds.Contains(clientId);
+                clientSelectorText.text = string.Format("Klien [{0}/{1}] (Sisa: {2}){3}: {4} ({5})",
+                    currentClientIndex + 1, clientIds.Count, remaining, isDone ? " [SELESAI]" : "",
+                    clientRecord.displayName, avatarService.GetRaceLabel(race));
             }
 
             SwitchTab(TabState.ClientCv);
@@ -286,14 +375,24 @@ namespace AlienLove.UI
         public void NextClient()
         {
             if (clientIds.Count == 0) return;
-            int next = (currentClientIndex + 1) % clientIds.Count;
+            int next = FindNextActiveClientIndex(currentClientIndex, +1);
+            if (next < 0)
+            {
+                UpdateAllClientsCompletedLabel();
+                return;
+            }
             StartClientSession(next);
         }
 
         public void PrevClient()
         {
             if (clientIds.Count == 0) return;
-            int prev = (currentClientIndex - 1 + clientIds.Count) % clientIds.Count;
+            int prev = FindNextActiveClientIndex(currentClientIndex, -1);
+            if (prev < 0)
+            {
+                UpdateAllClientsCompletedLabel();
+                return;
+            }
             StartClientSession(prev);
         }
 
@@ -623,6 +722,8 @@ namespace AlienLove.UI
             UIStyleHelper.SetRectFull(menuObj.GetComponent<RectTransform>());
             menuModalView = menuObj.AddComponent<MenuModalView>();
             menuModalView.Initialize();
+            menuModalView.OnSaveRequested += HandleSaveSession;
+            menuModalView.OnLoadRequested += HandleLoadSession;
 
             GameObject weeklyObj = new GameObject("WeeklySummaryModal", typeof(RectTransform));
             weeklyObj.transform.SetParent(canvasTransform, false);
@@ -663,6 +764,68 @@ namespace AlienLove.UI
             }
 
             SwitchTab(TabState.ClientCv);
+        }
+
+        public bool SaveSession()
+        {
+            var eco = GameEconomyManager.Instance;
+            var cal = CalendarManager.HasInstance ? CalendarManager.Instance : null;
+            var data = GameSaveSystem.CaptureGameState(eco, cal, db, progressionScheduler, completedClientIds);
+            bool savedFile = GameSaveSystem.SaveToFile(data);
+            GameSaveSystem.SaveToPlayerPrefs(data);
+            return savedFile;
+        }
+
+        public bool LoadSession()
+        {
+            GameSaveData data = GameSaveSystem.LoadFromFile() ?? GameSaveSystem.LoadFromPlayerPrefs();
+            if (data == null) return false;
+
+            InitializeCoreSystem();
+            var eco = GameEconomyManager.Instance;
+            var cal = CalendarManager.HasInstance ? CalendarManager.Instance : null;
+            bool applied = GameSaveSystem.ApplyGameState(data, eco, cal, db, progressionScheduler);
+            if (!applied) return false;
+
+            completedClientIds.Clear();
+            if (data.completedClientIds != null)
+            {
+                for (int i = 0; i < data.completedClientIds.Count; i++)
+                {
+                    if (!string.IsNullOrEmpty(data.completedClientIds[i]))
+                        completedClientIds.Add(data.completedClientIds[i]);
+                }
+            }
+
+            RefreshUnlockedClientList();
+            StartFirstActiveClient();
+
+            if (mainHUDView != null) mainHUDView.RefreshHUD();
+            if (candidateSelectionView != null) candidateSelectionView.RefreshCandidateList();
+            if (locationNavManager != null && eco != null) locationNavManager.SwitchLocation(eco.CurrentLocation);
+            return true;
+        }
+
+        private void HandleSaveSession()
+        {
+            bool ok = SaveSession();
+            if (menuModalView != null)
+            {
+                menuModalView.ShowFeedback(
+                    ok ? "Data sesi berhasil disimpan!" : "Tersimpan ke memori lokal (file gagal ditulis).",
+                    ok);
+            }
+        }
+
+        private void HandleLoadSession()
+        {
+            bool ok = LoadSession();
+            if (menuModalView != null)
+            {
+                menuModalView.ShowFeedback(
+                    ok ? "Data sesi berhasil dimuat kembali!" : "Belum ada data simpanan yang tersedia.",
+                    ok);
+            }
         }
     }
 }

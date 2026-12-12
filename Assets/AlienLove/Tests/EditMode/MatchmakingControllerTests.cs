@@ -8,8 +8,8 @@ namespace AlienLove.Matchmaking.Tests
         private static CharacterRecord PerfectClient() { return TestHelpers.Make("CLIENT", 0, 3); }
         private static CharacterRecord PerfectCandidate() { return TestHelpers.Make("CAND", 3, 0); }
 
-        private static CharacterRecord FailClient() { return TestHelpers.Make("CLIENT", 0, 0, red: new[] { "x" }); }
-        private static CharacterRecord FailCandidate() { return TestHelpers.Make("CAND", 3, 3, tags: new[] { "x" }); }
+        private static CharacterRecord FailClient() { return TestHelpers.Make("CLIENT", 0, 0, tags: new[] { "z" }, red: new[] { "y" }); }
+        private static CharacterRecord FailCandidate() { return TestHelpers.Make("CAND", 3, 3, tags: new[] { "y" }, red: new[] { "z" }); }
 
         private static CharacterRecord BadClient() { return TestHelpers.Make("CLIENT", 0, 0, tags: new[] { "y" }, red: new[] { "x" }); }
         private static CharacterRecord BadCandidate() { return TestHelpers.Make("CAND", 3, 3, tags: new[] { "x" }, red: new[] { "y" }); }
@@ -26,7 +26,7 @@ namespace AlienLove.Matchmaking.Tests
 
             Assert.IsTrue(r.Success);
             Assert.AreEqual(MatchCategory.PerfectSuccess, h.controller.LastOutcome.category);
-            Assert.AreEqual(3.0, h.controller.LastOutcome.paymentMultiplier, 0.0001);
+            Assert.AreEqual(2.0, h.controller.LastOutcome.paymentMultiplier, 0.0001);
             Assert.AreEqual(AvailabilityStatus.Unavailable, h.repo.Get("CLIENT").availability);
             Assert.AreEqual(AvailabilityStatus.Unavailable, h.repo.Get("CAND").availability);
             Assert.AreEqual(SessionState.Completed, h.controller.CurrentSession.state);
@@ -155,7 +155,7 @@ namespace AlienLove.Matchmaking.Tests
 
             h.controller.Recommend("CAND");
             Assert.AreEqual(MatchCategory.VeryBadFailure, h.controller.LastOutcome.category);
-            Assert.AreEqual(-2.0, h.controller.LastOutcome.paymentMultiplier, 0.0001);
+            Assert.AreEqual(-1.0, h.controller.LastOutcome.paymentMultiplier, 0.0001);
         }
 
         [Test]

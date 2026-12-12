@@ -125,22 +125,28 @@ namespace AlienLove.Matchmaking.Tests
         public void Categories_BoundariesGoToHigherTier()
         {
             Assert.AreEqual(MatchCategory.VeryBadFailure, eval.Categorize(0.0));
-            Assert.AreEqual(MatchCategory.VeryBadFailure, eval.Categorize(19.99));
-            Assert.AreEqual(MatchCategory.NormalFailure, eval.Categorize(20.0));
-            Assert.AreEqual(MatchCategory.NormalFailure, eval.Categorize(49.99));
-            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(50.0));
-            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(89.99));
-            Assert.AreEqual(MatchCategory.PerfectSuccess, eval.Categorize(90.0));
+            Assert.AreEqual(MatchCategory.VeryBadFailure, eval.Categorize(9.99));
+            Assert.AreEqual(MatchCategory.NormalFailure, eval.Categorize(10.0));
+            Assert.AreEqual(MatchCategory.NormalFailure, eval.Categorize(29.99));
+            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(30.0));
+            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(74.99));
+            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(75.0));
+            Assert.AreEqual(MatchCategory.NormalSuccess, eval.Categorize(99.99));
             Assert.AreEqual(MatchCategory.PerfectSuccess, eval.Categorize(100.0));
         }
 
         [Test]
-        public void Multipliers_Are_3_1_0_Minus2()
+        public void Multipliers_FollowGdd82()
         {
-            Assert.AreEqual(3.0, eval.GetMultiplier(MatchCategory.PerfectSuccess), 0.0001);
+            Assert.AreEqual(2.0, eval.GetMultiplier(100.0), 0.0001);
+            Assert.AreEqual(1.0, eval.GetMultiplier(75.0), 0.0001);
+            Assert.AreEqual(2.0 / 3.0, eval.GetMultiplier(30.0), 0.0001);
+            Assert.AreEqual(0.0, eval.GetMultiplier(10.0), 0.0001);
+            Assert.AreEqual(-1.0, eval.GetMultiplier(9.99), 0.0001);
+            Assert.AreEqual(2.0, eval.GetMultiplier(MatchCategory.PerfectSuccess), 0.0001);
             Assert.AreEqual(1.0, eval.GetMultiplier(MatchCategory.NormalSuccess), 0.0001);
             Assert.AreEqual(0.0, eval.GetMultiplier(MatchCategory.NormalFailure), 0.0001);
-            Assert.AreEqual(-2.0, eval.GetMultiplier(MatchCategory.VeryBadFailure), 0.0001);
+            Assert.AreEqual(-1.0, eval.GetMultiplier(MatchCategory.VeryBadFailure), 0.0001);
         }
 
         [Test]

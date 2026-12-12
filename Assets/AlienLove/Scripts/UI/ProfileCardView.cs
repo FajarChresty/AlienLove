@@ -18,6 +18,8 @@ namespace AlienLove.UI
         private Transform tagsContainer;
         private Transform greenFlagsContainer;
         private Transform redFlagsContainer;
+        private Image dealBreakerBg;
+        private Text dealBreakerText;
         private Transform traitsContainer;
 
         private readonly List<TraitRowUI> traitRows = new List<TraitRowUI>();
@@ -191,6 +193,31 @@ namespace AlienLove.UI
             rVlg.childForceExpandHeight = false;
             redFlagsContainer = redBox.transform;
 
+            CreateDivider(leftCol.transform);
+
+            var dbTitle = UIStyleHelper.CreateText(leftCol.transform, "DealBreakerTitle", "Batas Mutlak (Deal-Breaker):", 12, new Color(1f, 0.45f, 0.45f), FontStyle.Bold);
+            dbTitle.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
+
+            GameObject dbBox = new GameObject("DealBreakerBox", typeof(RectTransform), typeof(Image), typeof(HorizontalLayoutGroup));
+            dbBox.transform.SetParent(leftCol.transform, false);
+            dealBreakerBg = dbBox.GetComponent<Image>();
+            dealBreakerBg.sprite = UIStyleHelper.WhiteSprite;
+            dealBreakerBg.color = new Color(0.38f, 0.09f, 0.12f, 0.95f);
+            dealBreakerBg.raycastTarget = false;
+
+            HorizontalLayoutGroup dbHlg = dbBox.GetComponent<HorizontalLayoutGroup>();
+            dbHlg.padding = new RectOffset(10, 10, 6, 6);
+            dbHlg.childControlWidth = true;
+            dbHlg.childControlHeight = true;
+            dbHlg.childForceExpandWidth = true;
+            dbHlg.childForceExpandHeight = false;
+
+            LayoutElement dbLe = dbBox.AddComponent<LayoutElement>();
+            dbLe.minHeight = 30;
+            dbLe.preferredHeight = 34;
+
+            dealBreakerText = UIStyleHelper.CreateText(dbBox.transform, "DealBreakerValue", "(Tidak ada)", 12, new Color(1f, 0.85f, 0.85f), FontStyle.Bold);
+
             GameObject rightCol = new GameObject("RightTraitsCol", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(Image));
             rightCol.transform.SetParent(transform, false);
             Image rcImg = rightCol.GetComponent<Image>();
@@ -350,6 +377,30 @@ namespace AlienLove.UI
 
             PopulateBadgesMultiRow(redFlagsContainer, character.redFlags, new Color(0.45f, 0.12f, 0.16f), new Color(1f, 0.65f, 0.7f), 2, "- ");
 
+            if (dealBreakerText != null)
+            {
+                string rawDb = character.dealBreakerId != null ? character.dealBreakerId.Trim() : "";
+                if (string.IsNullOrEmpty(rawDb))
+                {
+                    dealBreakerText.text = "(Tidak ada batas mutlak)";
+                    dealBreakerText.color = UIStyleHelper.ColorTextMuted;
+                    if (dealBreakerBg != null) dealBreakerBg.color = new Color(0.14f, 0.17f, 0.22f, 0.85f);
+                }
+                else if (rawDb.StartsWith("!"))
+                {
+                    string req = rawDb.Substring(1).Trim();
+                    dealBreakerText.text = string.Format("WAJIB PUNYA: {0} ({1})", req, rawDb);
+                    dealBreakerText.color = new Color(1f, 0.90f, 0.65f);
+                    if (dealBreakerBg != null) dealBreakerBg.color = new Color(0.42f, 0.20f, 0.08f, 0.95f);
+                }
+                else
+                {
+                    dealBreakerText.text = string.Format("TOLAK KERAS: {0}", rawDb);
+                    dealBreakerText.color = new Color(1f, 0.82f, 0.84f);
+                    if (dealBreakerBg != null) dealBreakerBg.color = new Color(0.42f, 0.09f, 0.13f, 0.95f);
+                }
+            }
+
             int[] traits = (showAsCv && cv != null && cv.statedTraits != null) ? cv.statedTraits : character.actualTraits;
             int[] prefs = (showAsCv && cv != null && cv.statedPartnerPreferences != null) ? cv.statedPartnerPreferences : character.partnerPreferences;
 
@@ -422,7 +473,9 @@ namespace AlienLove.UI
             if (t == null) return;
             for (int i = t.childCount - 1; i >= 0; i--)
             {
-                Destroy(t.GetChild(i).gameObject);
+                var childGo = t.GetChild(i).gameObject;
+                if (Application.isPlaying) Destroy(childGo);
+                else DestroyImmediate(childGo);
             }
         }
     }

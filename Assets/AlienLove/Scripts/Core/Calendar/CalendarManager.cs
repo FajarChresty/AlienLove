@@ -6,6 +6,15 @@ namespace AlienLove.Matchmaking
     public class CalendarManager : MonoBehaviour
     {
         private static CalendarManager instance;
+        public static bool HasInstance
+        {
+            get
+            {
+                if (instance != null) return true;
+                instance = FindFirstObjectByType<CalendarManager>();
+                return instance != null;
+            }
+        }
         public static CalendarManager Instance
         {
             get
@@ -30,6 +39,7 @@ namespace AlienLove.Matchmaking
         [SerializeField] private int currentWeek = 1;
         [SerializeField] private DayCycleState currentState = DayCycleState.MorningAtHome;
         [SerializeField] private bool isDemoCompleted = false;
+        private bool isSyncing = false;
 
         public event Action<int, DayCycleState> OnDayCycleChanged;
         public event Action<int> OnDayChanged;
@@ -49,6 +59,14 @@ namespace AlienLove.Matchmaking
                 return;
             }
             instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this)
+            {
+                instance = null;
+            }
         }
 
         private void Start()
@@ -117,6 +135,7 @@ namespace AlienLove.Matchmaking
 
             currentState = nextState;
             SyncWithEconomyLocation();
+            SyncEconomyDayAndPhase();
 
             message = GetStateDescription(currentState);
             OnStateChanged?.Invoke(currentState);
@@ -171,10 +190,22 @@ namespace AlienLove.Matchmaking
             currentState = DayCycleState.MorningAtHome;
             SyncWithEconomyLocation();
 
-            var eco = GameEconomyManager.Instance;
-            if (eco != null && eco.CurrentDay != currentDay)
+            if (GameEconomyManager.HasInstance)
             {
-                eco.SleepAndAdvanceDay();
+                var eco = GameEconomyManager.Instance;
+                if (eco != null && eco.CurrentDay != currentDay && !isSyncing)
+                {
+                    isSyncing = true;
+                    try
+                    {
+                        eco.SleepAndAdvanceDay();
+                    }
+                    finally
+                    {
+                        isSyncing = false;
+                    }
+                }
+                SyncEconomyDayAndPhase();
             }
 
             message = string.Format("Selamat pagi! Hari ke-{0} dimulai di Apartemen Anda.", currentDay);
@@ -184,8 +215,90 @@ namespace AlienLove.Matchmaking
             return true;
         }
 
+        public static DayPhase MapCycleStateToDayPhase(DayCycleState state)
+        {
+            switch (state)
+            {
+                case DayCycleState.WorkHoursEnded:
+                case DayCycleState.FreeTime:
+                    return DayPhase.Evening;
+                case DayCycleState.Sleep:
+                    return DayPhase.Night;
+                default:
+                    return DayPhase.WorkHours;
+            }
+        }
+
+        public static DayCycleState MapDayPhaseToCycleState(DayPhase phase)
+        {
+            switch (phase)
+            {
+                case DayPhase.Evening:
+                    return DayCycleState.FreeTime;
+                case DayPhase.Night:
+                    return DayCycleState.Sleep;
+                default:
+                    return DayCycleState.CommuteToWork;
+            }
+        }
+
+        public void SyncFromEconomy(int day, int week, DayPhase phase)
+        {
+            if (isSyncing) return;
+            isSyncing = true;
+            try
+            {
+                int clampedDay = Mathf.Clamp(day, 1, MaxDemoDays);
+                int clampedWeek = Mathf.Max(1, week);
+                DayCycleState targetState = MapDayPhaseToCycleState(phase);
+
+                bool dayChanged = currentDay != clampedDay;
+                bool stateChanged = currentState != targetState;
+
+                currentDay = clampedDay;
+                currentWeek = clampedWeek;
+                currentState = targetState;
+                if (currentDay == 1 && phase == DayPhase.WorkHours)
+                {
+                    isDemoCompleted = false;
+                }
+
+                if (dayChanged) OnDayChanged?.Invoke(currentDay);
+                if (stateChanged) OnStateChanged?.Invoke(currentState);
+                if (dayChanged || stateChanged) OnDayCycleChanged?.Invoke(currentDay, currentState);
+
+                if (currentState == DayCycleState.Sleep && currentDay >= MaxDemoDays && !isDemoCompleted)
+                {
+                    isDemoCompleted = true;
+                    OnDemoCompleted?.Invoke();
+                }
+            }
+            finally
+            {
+                isSyncing = false;
+            }
+        }
+
+        private void SyncEconomyDayAndPhase()
+        {
+            if (isSyncing || !GameEconomyManager.HasInstance) return;
+            var eco = GameEconomyManager.Instance;
+            if (eco == null) return;
+
+            isSyncing = true;
+            try
+            {
+                eco.SyncFromCalendar(currentDay, currentWeek, MapCycleStateToDayPhase(currentState));
+            }
+            finally
+            {
+                isSyncing = false;
+            }
+        }
+
         private void SyncWithEconomyLocation()
         {
+            if (!GameEconomyManager.HasInstance) return;
             var eco = GameEconomyManager.Instance;
             if (eco == null) return;
 
@@ -234,6 +347,7 @@ namespace AlienLove.Matchmaking
             isDemoCompleted = false;
 
             SyncWithEconomyLocation();
+            SyncEconomyDayAndPhase();
 
             OnDayChanged?.Invoke(currentDay);
             OnStateChanged?.Invoke(currentState);
@@ -248,6 +362,7 @@ namespace AlienLove.Matchmaking
             isDemoCompleted = completed;
 
             SyncWithEconomyLocation();
+            SyncEconomyDayAndPhase();
 
             OnDayChanged?.Invoke(currentDay);
             OnStateChanged?.Invoke(currentState);

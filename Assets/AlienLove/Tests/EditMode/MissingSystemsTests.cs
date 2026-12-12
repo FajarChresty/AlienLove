@@ -13,6 +13,8 @@ namespace AlienLove.Matchmaking.Tests
         [SetUp]
         public void SetUp()
         {
+            if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
             testRoot = new GameObject("MissingSystems_TestRoot");
         }
 
@@ -20,6 +22,8 @@ namespace AlienLove.Matchmaking.Tests
         public void TearDown()
         {
             if (testRoot != null) Object.DestroyImmediate(testRoot);
+            if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
         }
 
         [Test]
@@ -41,7 +45,7 @@ namespace AlienLove.Matchmaking.Tests
             Assert.IsFalse(res.bDealBreakerViolated);
             Assert.AreEqual(0.0, res.finalScore, 0.0001);
             Assert.AreEqual(MatchCategory.VeryBadFailure, res.category);
-            Assert.AreEqual(-2.0, res.multiplier, 0.0001);
+            Assert.AreEqual(-1.0, res.multiplier, 0.0001);
             Assert.IsNotEmpty(res.dealBreakerReason);
 
             var h = new Harness(0.0, new SevereFailureRule());
@@ -153,6 +157,27 @@ namespace AlienLove.Matchmaking.Tests
             Assert.DoesNotThrow(() => audio.PlayButtonClick());
             Assert.DoesNotThrow(() => audio.PlayMatchPerfect());
             Assert.DoesNotThrow(() => audio.PlayLawsuitPenalty());
+        }
+
+        [Test]
+        public void CalendarAndEconomy_StaySynchronized()
+        {
+            var eco = testRoot.AddComponent<GameEconomyManager>();
+            var cal = testRoot.AddComponent<CalendarManager>();
+
+            string msg;
+            Assert.IsTrue(cal.StartWorkDay(out msg));
+            Assert.IsTrue(cal.FinishWorkDay(out msg));
+            Assert.AreEqual(DayPhase.Evening, eco.CurrentPhase);
+
+            Assert.IsTrue(cal.StartFreeTime(out msg));
+            Assert.IsTrue(cal.GoToSleep(out msg));
+            Assert.AreEqual(DayPhase.Night, eco.CurrentPhase);
+
+            Assert.IsTrue(cal.WakeUpNextDay(out msg));
+            Assert.AreEqual(2, cal.CurrentDay);
+            Assert.AreEqual(2, eco.CurrentDay);
+            Assert.AreEqual(DayPhase.WorkHours, eco.CurrentPhase);
         }
     }
 }

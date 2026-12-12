@@ -293,12 +293,37 @@ namespace AlienLove.UI
                 scoreBreakdownText.text = string.Format("Klien: {0}\nKeputusan: Tidak ada rekomendasi yang diberikan.", clientName);
             }
 
-            int baseFee = 15;
-            int earnedCredits = Mathf.Max(0, Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier)));
-            multiplierText.text = string.Format("Honor Didapat: +{0} Credits  |  Pengali: x{1:0.00} {2}",
-                earnedCredits,
+            int baseFee = GameEconomyManager.DefaultBaseMatchmakingFee;
+            int severePenalty = GameEconomyManager.DefaultSevereLawsuitPenalty;
+            int creditDelta;
+            string payoutNote;
+
+            if (outcome.isSevere)
+            {
+                creditDelta = -severePenalty;
+                payoutNote = "(Denda Tuntutan)";
+            }
+            else if (outcome.wasNoRecommendation || outcome.category == MatchCategory.NormalFailure)
+            {
+                creditDelta = 0;
+                payoutNote = "(Tidak Ada Bayaran)";
+            }
+            else
+            {
+                creditDelta = Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
+                if (outcome.category == MatchCategory.PerfectSuccess) payoutNote = "(Bonus Sempurna)";
+                else if (creditDelta > baseFee) payoutNote = "(Bonus)";
+                else if (creditDelta == baseFee) payoutNote = "(Standar)";
+                else if (creditDelta > 0) payoutNote = "(Parsial)";
+                else if (creditDelta < 0) payoutNote = "(Denda)";
+                else payoutNote = "(Tidak Ada Bayaran)";
+            }
+
+            string creditStr = creditDelta >= 0 ? "+" + creditDelta : creditDelta.ToString();
+            multiplierText.text = string.Format("Honor Didapat: {0} Credits  |  Pengali: x{1:0.00} {2}",
+                creditStr,
                 outcome.paymentMultiplier,
-                outcome.paymentMultiplier > 1f ? "(Bonus Sempurna)" : (outcome.paymentMultiplier <= 0f ? "(Tidak Ada Bayaran)" : "(Standar)"));
+                payoutNote);
 
             string returnStatus;
             switch (outcome.candidateReturnDecision)

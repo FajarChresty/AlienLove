@@ -8,7 +8,16 @@ namespace AlienLove.Matchmaking
         private static GameEconomyManager instance;
         private static bool isApplicationQuitting = false;
 
-        public static bool HasInstance => instance != null;
+        public static bool HasInstance
+        {
+            get
+            {
+                if (instance != null) return true;
+                if (isApplicationQuitting) return false;
+                instance = FindFirstObjectByType<GameEconomyManager>();
+                return instance != null;
+            }
+        }
 
         public static GameEconomyManager Instance
         {
@@ -70,6 +79,8 @@ namespace AlienLove.Matchmaking
         public event Action<FoodId, string> OnFoodConsumed;
         public event Action<WeeklySummaryReport> OnWeeklyEvaluationTriggered;
         public event Action<string> OnGameOverEviction;
+
+        private bool isSyncingCalendar = false;
 
         public int Credits => credits;
         public int CurrentDay => currentDay;
@@ -133,28 +144,6 @@ namespace AlienLove.Matchmaking
                 clientsServedThisWeek++;
                 reason = "Hasil Matchmaking: Normal Failure / Tanpa Rekomendasi (0 cr)";
             }
-            else if (outcome.category == MatchCategory.PerfectSuccess)
-            {
-                delta = Mathf.RoundToInt((float)(baseFee * 2.0));
-                credits += delta;
-                weekGrossEarnings += delta;
-                totalLifetimeEarnings += delta;
-                clientsServedThisWeek++;
-                successfulMatchesThisWeek++;
-                totalClientsMatched++;
-                reason = string.Format("Honor Matchmaking: Perfect Match (+{0} cr)", delta);
-            }
-            else if (outcome.category == MatchCategory.NormalSuccess)
-            {
-                delta = baseFee;
-                credits += delta;
-                weekGrossEarnings += delta;
-                totalLifetimeEarnings += delta;
-                clientsServedThisWeek++;
-                successfulMatchesThisWeek++;
-                totalClientsMatched++;
-                reason = string.Format("Honor Matchmaking: Normal Success (+{0} cr)", delta);
-            }
             else
             {
                 delta = Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
@@ -165,9 +154,14 @@ namespace AlienLove.Matchmaking
                     totalLifetimeEarnings += delta;
                     successfulMatchesThisWeek++;
                 }
+                else if (delta < 0)
+                {
+                    weekLawsuitPenalties += -delta;
+                }
                 clientsServedThisWeek++;
                 totalClientsMatched++;
-                reason = string.Format("Honor Matchmaking: {0} ({1}{2} cr)", outcome.category, delta >= 0 ? "+" : "", delta);
+                string label = outcome.category == MatchCategory.PerfectSuccess ? "Perfect Match" : outcome.category.ToString();
+                reason = string.Format("Honor Matchmaking: {0} ({1}{2} cr)", label, delta >= 0 ? "+" : "", delta);
             }
 
             OnCreditsChanged?.Invoke(credits, delta, reason);
@@ -307,6 +301,7 @@ namespace AlienLove.Matchmaking
                 return;
             }
 
+            SyncCalendarFromEconomy();
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
         }
 
@@ -330,6 +325,7 @@ namespace AlienLove.Matchmaking
             currentPhase = DayPhase.WorkHours;
             todayFoodEaten = FoodId.None;
 
+            SyncCalendarFromEconomy();
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
         }
 
@@ -380,6 +376,7 @@ namespace AlienLove.Matchmaking
             daysStarved = 0;
 
             message = string.Format("Sewa 50 cr berhasil dibayar! Selamat datang di Minggu ke-{0}.", currentWeek);
+            SyncCalendarFromEconomy();
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
             return true;
         }
@@ -411,9 +408,48 @@ namespace AlienLove.Matchmaking
             totalClientsMatched = 0;
             totalDaysSurvived = 1;
 
+            SyncCalendarFromEconomy();
             OnCreditsChanged?.Invoke(credits, 0, "Mulai Ulang Permainan");
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
             OnLocationChanged?.Invoke(currentLocation);
+        }
+
+        public void SyncFromCalendar(int day, int week, DayPhase phase)
+        {
+            if (isSyncingCalendar) return;
+            isSyncingCalendar = true;
+            try
+            {
+                bool changed = currentDay != day || currentWeek != week || currentPhase != phase;
+                currentDay = day;
+                currentWeek = week;
+                currentPhase = phase;
+                if (changed)
+                {
+                    OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+                }
+            }
+            finally
+            {
+                isSyncingCalendar = false;
+            }
+        }
+
+        private void SyncCalendarFromEconomy()
+        {
+            if (isSyncingCalendar || !CalendarManager.HasInstance) return;
+            var cal = CalendarManager.Instance;
+            if (cal == null) return;
+
+            isSyncingCalendar = true;
+            try
+            {
+                cal.SyncFromEconomy(currentDay, currentWeek, currentPhase);
+            }
+            finally
+            {
+                isSyncingCalendar = false;
+            }
         }
 
         public void RestoreEconomyState(int loadedCredits, int day, int week, DayPhase phase, LocationType location,
@@ -438,6 +474,7 @@ namespace AlienLove.Matchmaking
             totalClientsMatched = totalMatched;
             totalDaysSurvived = totalSurvived;
 
+            SyncCalendarFromEconomy();
             OnCreditsChanged?.Invoke(credits, 0, "Muat Status Ekonomi");
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
             OnLocationChanged?.Invoke(currentLocation);

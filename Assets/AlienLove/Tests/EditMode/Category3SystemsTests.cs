@@ -16,6 +16,8 @@ namespace AlienLove.Matchmaking.Tests
         [SetUp]
         public void SetUp()
         {
+            if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
             testContainer = new GameObject("Category3_TestContainer");
             tempSaveFilePath = Path.Combine(Application.temporaryCachePath, "Category3_TestSave.json");
             if (File.Exists(tempSaveFilePath))
@@ -35,6 +37,15 @@ namespace AlienLove.Matchmaking.Tests
             if (File.Exists(tempSaveFilePath))
             {
                 File.Delete(tempSaveFilePath);
+            }
+
+            if (GameEconomyManager.HasInstance)
+            {
+                Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            }
+            if (CalendarManager.HasInstance)
+            {
+                Object.DestroyImmediate(CalendarManager.Instance.gameObject);
             }
 
             GameSaveSystem.DeletePlayerPrefsSave("Category3_TestPrefsKey");
@@ -333,14 +344,22 @@ namespace AlienLove.Matchmaking.Tests
             var client = repo.Get(clientId);
             var cand = repo.Get(candId);
             client.redFlags.Clear();
+            client.greenFlags.Clear();
+            client.tags.Clear();
             cand.tags.Clear();
+            cand.redFlags.Clear();
+            cand.greenFlags.Clear();
 
             client.redFlags.Add("hates_noise");
             cand.tags.Add("hates_noise");
+            cand.redFlags.Add("messy");
+            client.tags.Add("messy");
             for (int i = 0; i < TraitCatalog.TraitCount; i++)
             {
+                client.actualTraits[i] = 0;
                 client.partnerPreferences[i] = 0;
                 cand.actualTraits[i] = 3;
+                cand.partnerPreferences[i] = 3;
             }
 
             var evalCheck = evaluator.Evaluate(client, cand);

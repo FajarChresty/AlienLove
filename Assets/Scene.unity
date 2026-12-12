@@ -128,8 +128,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 841146478}
-  - component: {fileID: 841146477}
   - component: {fileID: 841146479}
+  - component: {fileID: 841146477}
   m_Layer: 0
   m_Name: Demo
   m_TagString: Untagged
@@ -146,13 +146,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 841146476}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a1ab0c922e53e3642a30eb9fc0e01139, type: 3}
+  m_Script: {fileID: 11500000, guid: 9c4f6230fff667b4da1b497d08923908, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: AlienLove.Dummy::AlienLove.Matchmaking.Dummy.DummyMatchmakingDemo
-  configAsset: {fileID: 0}
-  seed: 2000
-  runSimulationOnStart: 1
-  simulationPairs: 10000
+  m_EditorClassIdentifier: AlienLove.Core::AlienLove.Matchmaking.CalendarManager
+  currentDay: 1
+  currentWeek: 1
+  currentState: 1
+  isDemoCompleted: 0
 --- !u!114 &841146479
 MonoBehaviour:
   m_ObjectHideFlags: 0

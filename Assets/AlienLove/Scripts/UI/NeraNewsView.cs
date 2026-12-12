@@ -49,6 +49,8 @@ namespace AlienLove.UI
 
             sourceBadgeText = UIStyleHelper.CreateText(topRow.transform, "SourceBadge", "NERA HOLO-NEWS // HARI 1", 13, UIStyleHelper.ColorPrimary, FontStyle.Bold, TextAnchor.MiddleLeft);
             var sbLe = sourceBadgeText.gameObject.AddComponent<LayoutElement>();
+            sbLe.minWidth = 0;
+            sbLe.preferredWidth = 0;
             sbLe.flexibleWidth = 1;
             sbLe.minHeight = 28;
             sbLe.preferredHeight = 30;
@@ -93,11 +95,15 @@ namespace AlienLove.UI
             abOutline.effectColor = new Color(0.20f, 0.28f, 0.40f, 0.7f);
             abOutline.effectDistance = new Vector2(1f, -1f);
             articleBox.GetComponent<VerticalLayoutGroup>().spacing = 8;
-            articleBox.AddComponent<LayoutElement>().flexibleHeight = 1;
+            var abLe = articleBox.AddComponent<LayoutElement>();
+            abLe.minHeight = 0;
+            abLe.preferredHeight = 0;
+            abLe.flexibleHeight = 1;
 
             headlineText = UIStyleHelper.CreateText(articleBox.transform, "Headline", "Memuat berita...", 16, new Color(0.98f, 0.92f, 0.78f), FontStyle.Bold, TextAnchor.UpperLeft);
             var hlLe = headlineText.gameObject.AddComponent<LayoutElement>();
-            hlLe.minHeight = 40;
+            hlLe.minHeight = 46;
+            hlLe.preferredHeight = 46;
             hlLe.flexibleHeight = 0;
 
             var div = new GameObject("ArticleDivider", typeof(RectTransform), typeof(Image));
@@ -113,7 +119,8 @@ namespace AlienLove.UI
             bodyText = UIStyleHelper.CreateText(articleBox.transform, "Body", "", 15, new Color(0.88f, 0.87f, 0.84f), FontStyle.Normal, TextAnchor.UpperLeft);
             bodyText.lineSpacing = 1.25f;
             var bLe = bodyText.gameObject.AddComponent<LayoutElement>();
-            bLe.minHeight = 100;
+            bLe.minHeight = 0;
+            bLe.preferredHeight = 0;
             bLe.flexibleHeight = 1;
 
             // Atmosphere Note Box
@@ -124,7 +131,10 @@ namespace AlienLove.UI
             qbLe.flexibleHeight = 0;
 
             atmosphereText = UIStyleHelper.CreateText(quoteBox.transform, "Atmosphere", "", 14, new Color(0.72f, 0.86f, 0.96f), FontStyle.Italic, TextAnchor.MiddleLeft);
-            atmosphereText.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+            var atLe = atmosphereText.gameObject.AddComponent<LayoutElement>();
+            atLe.minHeight = 0;
+            atLe.preferredHeight = 0;
+            atLe.flexibleHeight = 1;
 
             // Crisis Telemetry Box
             var metaBox = UIStyleHelper.CreatePanel(transform, "CrisisMetaBox", new Color(0.12f, 0.11f, 0.14f, 0.95f), new RectOffset(12, 12, 8, 8));
@@ -176,13 +186,23 @@ namespace AlienLove.UI
             if (ecoMgr != null)
             {
                 viewingDay = ecoMgr.CurrentDay;
-                ecoMgr.OnDayOrPhaseChanged += (d, p) =>
-                {
-                    viewingDay = d;
-                    RefreshView();
-                };
+                ecoMgr.OnDayOrPhaseChanged += HandleDayOrPhaseChanged;
             }
 
+            RefreshView();
+        }
+
+        private void OnDestroy()
+        {
+            if (GameEconomyManager.HasInstance)
+            {
+                GameEconomyManager.Instance.OnDayOrPhaseChanged -= HandleDayOrPhaseChanged;
+            }
+        }
+
+        private void HandleDayOrPhaseChanged(int d, DayPhase p)
+        {
+            viewingDay = d;
             RefreshView();
         }
 
@@ -195,7 +215,7 @@ namespace AlienLove.UI
 
         public void RefreshView()
         {
-            if (!isInitialized) return;
+            if (!isInitialized || sourceBadgeText == null) return;
             var eco = GameEconomyManager.Instance;
             int currentDay = eco != null ? eco.CurrentDay : 1;
             int currentWeek = eco != null ? eco.CurrentWeek : 1;

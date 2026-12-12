@@ -380,9 +380,11 @@ namespace AlienLove.UI
         {
             if (string.IsNullOrEmpty(candidateId) || repository == null) return;
 
+            bool sessionCompleted = controller != null && controller.CurrentSession != null && controller.CurrentSession.state == SessionState.Completed;
+
             selectedCandidateId = candidateId;
-            recommendButton.interactable = true;
-            declineButton.interactable = true;
+            recommendButton.interactable = !sessionCompleted;
+            declineButton.interactable = !sessionCompleted;
 
             foreach (var card in candidateCards)
             {
@@ -397,10 +399,12 @@ namespace AlienLove.UI
                 comparisonNoticeText.gameObject.SetActive(false);
                 candidateProfileView.gameObject.SetActive(true);
                 candidateProfileView.SetCharacter(candRecord, showAsCv: true);
-                actionStatusText.text = "Kandidat terpilih: " + candRecord.displayName + ". Siap direkomendasikan.";
+                actionStatusText.text = sessionCompleted
+                    ? "Sesi klien ini sudah selesai. Silakan lanjut ke klien berikutnya."
+                    : "Kandidat terpilih: " + candRecord.displayName + ". Siap direkomendasikan.";
             }
 
-            if (controller != null)
+            if (controller != null && !sessionCompleted)
             {
                 EnsureSessionActiveForSelection(candidateId);
             }
@@ -412,24 +416,15 @@ namespace AlienLove.UI
         {
             if (controller == null) return;
 
-            if (controller.CurrentSession == null || !controller.CurrentSession.IsActive || controller.CurrentSession.state == SessionState.Completed)
+            if (controller.CurrentSession == null)
             {
-                var client = repository != null ? repository.Get(currentClientId) : null;
-                if (client != null)
-                {
-                    client.availability = AvailabilityStatus.Available;
-                }
-
-                var cand = repository != null ? repository.Get(candidateId) : null;
-                if (cand != null && cand.availability == AvailabilityStatus.Unavailable)
-                {
-                    cand.availability = AvailabilityStatus.Available;
-                }
-
                 controller.StartSession(currentClientId);
             }
 
-            controller.SelectCandidate(candidateId);
+            if (controller.CurrentSession != null && controller.CurrentSession.IsActive && controller.CurrentSession.state != SessionState.Completed)
+            {
+                controller.SelectCandidate(candidateId);
+            }
         }
 
         private void OnRecommendClicked()
@@ -437,6 +432,14 @@ namespace AlienLove.UI
             if (controller == null)
             {
                 if (actionStatusText != null) actionStatusText.text = "Sesi controller belum siap.";
+                return;
+            }
+
+            if (controller.CurrentSession != null && controller.CurrentSession.state == SessionState.Completed)
+            {
+                if (actionStatusText != null) actionStatusText.text = "Sesi klien ini sudah selesai. Silakan lanjut ke klien berikutnya.";
+                recommendButton.interactable = false;
+                declineButton.interactable = false;
                 return;
             }
 
@@ -454,12 +457,6 @@ namespace AlienLove.UI
             }
 
             EnsureSessionActiveForSelection(selectedCandidateId);
-
-            var cand = repository != null ? repository.Get(selectedCandidateId) : null;
-            if (cand != null && cand.availability == AvailabilityStatus.Unavailable)
-            {
-                cand.availability = AvailabilityStatus.Available;
-            }
 
             var readyOp = controller.MarkReadyToRecommend();
             if (!readyOp.Success)
@@ -479,11 +476,11 @@ namespace AlienLove.UI
 
             if (actionStatusText != null)
             {
-                actionStatusText.text = "Rekomendasi berhasil dikirim! Anda masih bisa memilih kandidat lain untuk menguji.";
+                actionStatusText.text = "Rekomendasi berhasil dikirim! Silakan lanjut ke klien berikutnya.";
             }
 
-            recommendButton.interactable = true;
-            declineButton.interactable = true;
+            recommendButton.interactable = false;
+            declineButton.interactable = false;
 
             if (OnRecommended != null) OnRecommended(selectedCandidateId);
         }
@@ -496,14 +493,22 @@ namespace AlienLove.UI
                 return;
             }
 
-            if (controller.CurrentSession == null || !controller.CurrentSession.IsActive || controller.CurrentSession.state == SessionState.Completed)
+            if (controller.CurrentSession == null)
             {
-                var client = repository != null ? repository.Get(currentClientId) : null;
-                if (client != null)
+                var startOp = controller.StartSession(currentClientId);
+                if (!startOp.Success)
                 {
-                    client.availability = AvailabilityStatus.Available;
+                    if (actionStatusText != null) actionStatusText.text = "Gagal memulai sesi: " + startOp.Error;
+                    return;
                 }
-                controller.StartSession(currentClientId);
+            }
+
+            if (controller.CurrentSession.state == SessionState.Completed)
+            {
+                if (actionStatusText != null) actionStatusText.text = "Sesi klien ini sudah selesai. Silakan lanjut ke klien berikutnya.";
+                recommendButton.interactable = false;
+                declineButton.interactable = false;
+                return;
             }
 
             bool optIn = optInToggle != null && optInToggle.isOn;
@@ -519,12 +524,12 @@ namespace AlienLove.UI
             if (actionStatusText != null)
             {
                 actionStatusText.text = optIn
-                    ? "Klien ditolak dan ditawarkan masuk database (Opt-In). Anda masih bisa memilih kandidat lain."
-                    : "Klien ditolak (tanpa rekomendasi). Anda masih bisa memilih kandidat lain.";
+                    ? "Klien ditolak dan didaftarkan ke database (Opt-In). Silakan lanjut ke klien berikutnya."
+                    : "Klien ditolak (tanpa rekomendasi). Silakan lanjut ke klien berikutnya.";
             }
 
-            recommendButton.interactable = true;
-            declineButton.interactable = true;
+            recommendButton.interactable = false;
+            declineButton.interactable = false;
 
             if (OnDeclined != null) OnDeclined(optIn);
         }

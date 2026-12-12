@@ -159,6 +159,8 @@ namespace AlienLove.UI
             AddOutline(noticeCard, new Color(0.45f, 0.34f, 0.20f, 0.85f));
             noticeCard.GetComponent<VerticalLayoutGroup>().spacing = 10;
             var ncle = noticeCard.AddComponent<LayoutElement>();
+            ncle.minWidth = 0;
+            ncle.preferredWidth = 0;
             ncle.flexibleWidth = 0.95f;
 
             CreateAccentBar(noticeCard.transform, UIStyleHelper.ColorWarning);
@@ -208,6 +210,8 @@ namespace AlienLove.UI
             AddOutline(newsCard, UIStyleHelper.ColorBorder);
             newsCard.GetComponent<VerticalLayoutGroup>().spacing = 10;
             var newsLe = newsCard.AddComponent<LayoutElement>();
+            newsLe.minWidth = 0;
+            newsLe.preferredWidth = 0;
             newsLe.flexibleWidth = 1.35f;
 
             CreateAccentBar(newsCard.transform, UIStyleHelper.ColorPrimary);
@@ -225,6 +229,8 @@ namespace AlienLove.UI
             AddOutline(restCard, new Color(0.24f, 0.36f, 0.32f, 0.85f));
             restCard.GetComponent<VerticalLayoutGroup>().spacing = 10;
             var rcle = restCard.AddComponent<LayoutElement>();
+            rcle.minWidth = 0;
+            rcle.preferredWidth = 0;
             rcle.flexibleWidth = 0.95f;
 
             CreateAccentBar(restCard.transform, UIStyleHelper.ColorSuccess);

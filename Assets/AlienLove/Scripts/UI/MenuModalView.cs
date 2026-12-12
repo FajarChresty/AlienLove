@@ -14,6 +14,8 @@ namespace AlienLove.UI
         private Button muteToggleBtn;
 
         public event Action OnResumeRequested;
+        public event Action OnSaveRequested;
+        public event Action OnLoadRequested;
 
         public void Initialize()
         {
@@ -99,12 +101,14 @@ namespace AlienLove.UI
 
             CreateMenuButton(leftCol.transform, "SaveBtn", "Simpan Sesi (Save)", new Color(0.18f, 0.32f, 0.50f), () =>
             {
-                ShowFeedback("Data sesi berhasil disimpan!");
+                if (OnSaveRequested != null) OnSaveRequested();
+                else ShowFeedback("Data sesi berhasil disimpan!");
             });
 
             CreateMenuButton(leftCol.transform, "LoadBtn", "Muat Sesi (Load)", new Color(0.18f, 0.32f, 0.50f), () =>
             {
-                ShowFeedback("Data sesi dimuat kembali.");
+                if (OnLoadRequested != null) OnLoadRequested();
+                else ShowFeedback("Data sesi dimuat kembali.");
             });
 
             CreateMenuButton(leftCol.transform, "SettingBtn", "Pengaturan Audio", new Color(0.18f, 0.32f, 0.50f), () =>
@@ -303,11 +307,12 @@ namespace AlienLove.UI
             }
         }
 
-        private void ShowFeedback(string msg)
+        public void ShowFeedback(string msg, bool isSuccess = true)
         {
             if (feedbackNoticeText != null)
             {
                 feedbackNoticeText.text = msg;
+                feedbackNoticeText.color = isSuccess ? UIStyleHelper.ColorSuccess : UIStyleHelper.ColorDanger;
             }
         }
 

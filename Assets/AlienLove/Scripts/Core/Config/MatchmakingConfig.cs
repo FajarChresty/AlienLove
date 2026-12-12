@@ -15,14 +15,16 @@ namespace AlienLove.Matchmaking
 
         public double noFlagScore = 100;
 
-        public double perfectMin = 90;
-        public double normalSuccessMin = 50;
-        public double normalFailureMin = 20;
+        public double perfectMin = 100;
+        public double normalSuccessMin = 75;
+        public double partialSuccessMin = 30;
+        public double normalFailureMin = 10;
 
-        public double perfectMultiplier = 3;
-        public double normalSuccessMultiplier = 1;
-        public double normalFailureMultiplier = 0;
-        public double veryBadFailureMultiplier = -2;
+        public double perfectMultiplier = 2.0;
+        public double normalSuccessMultiplier = 1.0;
+        public double partialSuccessMultiplier = 2.0 / 3.0;
+        public double normalFailureMultiplier = 0.0;
+        public double veryBadFailureMultiplier = -1.0;
 
         public double regularReturnChance = 0.5;
 
@@ -39,8 +41,8 @@ namespace AlienLove.Matchmaking
                 errors.Add("traitMatchTable harus berisi 4 angka (selisih 0..3).");
             if (Math.Abs(traitWeight + flagWeight - 1.0) > 1e-9)
                 errors.Add("traitWeight + flagWeight harus = 1.");
-            if (!(perfectMin > normalSuccessMin && normalSuccessMin > normalFailureMin && normalFailureMin >= 0))
-                errors.Add("Batas kategori harus berurutan: perfectMin > normalSuccessMin > normalFailureMin >= 0.");
+            if (!(perfectMin > normalSuccessMin && normalSuccessMin > partialSuccessMin && partialSuccessMin > normalFailureMin && normalFailureMin >= 0))
+                errors.Add("Batas kategori harus berurutan: perfectMin > normalSuccessMin > partialSuccessMin > normalFailureMin >= 0.");
             if (regularReturnChance < 0 || regularReturnChance > 1)
                 errors.Add("regularReturnChance harus antara 0 dan 1.");
             return errors;

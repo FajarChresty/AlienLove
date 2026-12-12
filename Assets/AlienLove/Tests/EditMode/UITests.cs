@@ -14,6 +14,8 @@ namespace AlienLove.Matchmaking.Tests
         [SetUp]
         public void SetUp()
         {
+            if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
             testRoot = new GameObject("TestRoot_UI");
         }
 
@@ -21,6 +23,8 @@ namespace AlienLove.Matchmaking.Tests
         public void TearDown()
         {
             if (testRoot != null) Object.DestroyImmediate(testRoot);
+            if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
+            if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
         }
 
         [Test]
@@ -187,7 +191,7 @@ namespace AlienLove.Matchmaking.Tests
         }
 
         [Test]
-        public void CandidateSelectionView_CanSelectAnotherCandidateAfterConfirming()
+        public void CandidateSelectionView_DoesNotResetAvailabilityOrAllowReconfirmAfterCompleted()
         {
             var repo = new CharacterRepository();
             var cfg = MatchmakingConfig.CreateDefault();
@@ -201,12 +205,7 @@ namespace AlienLove.Matchmaking.Tests
                 new SevereFailureRule(), new InterviewManager(content));
 
             int outcomeCount = 0;
-            string lastMatchedCandidate = null;
-            controller.OutcomeResolved += o =>
-            {
-                outcomeCount++;
-                lastMatchedCandidate = o.candidateId;
-            };
+            controller.OutcomeResolved += o => outcomeCount++;
 
             string clientId = DummyDataFactory.IdPrefix + "CLIENT_01";
             controller.StartSession(clientId);
@@ -226,19 +225,25 @@ namespace AlienLove.Matchmaking.Tests
             string cand1 = candidates[1].characterId;
 
             var recommendBtn = csObj.transform.Find("ActionBar/ButtonsRow/RecommendBtn")?.GetComponent<UnityEngine.UI.Button>();
+            var declineBtn = csObj.transform.Find("ActionBar/ButtonsRow/DeclineBtn")?.GetComponent<UnityEngine.UI.Button>();
             Assert.IsNotNull(recommendBtn);
+            Assert.IsNotNull(declineBtn);
 
             cs.SelectCandidate(cand0);
             recommendBtn.onClick.Invoke();
             Assert.AreEqual(1, outcomeCount);
-            Assert.AreEqual(cand0, lastMatchedCandidate);
+            Assert.AreEqual(SessionState.Completed, controller.CurrentSession.state);
+            Assert.IsFalse(recommendBtn.interactable, "Tombol Recommend harus nonaktif setelah sesi selesai.");
+            Assert.IsFalse(declineBtn.interactable, "Tombol Decline harus nonaktif setelah sesi selesai.");
 
-            Assert.DoesNotThrow(() => cs.SelectCandidate(cand1), "Pemain harus tetap bisa memilih kandidat lain setelah confirm!");
-            Assert.IsTrue(recommendBtn.interactable, "Tombol Recommend harus tetap aktif untuk menguji kandidat lain.");
+            var prevClientAvailability = client.availability;
+            var prevCandAvailability = repo.Get(cand0).availability;
 
-            recommendBtn.onClick.Invoke();
-            Assert.AreEqual(2, outcomeCount, "Harus bisa merekomendasikan kandidat kedua.");
-            Assert.AreEqual(cand1, lastMatchedCandidate);
+            cs.SelectCandidate(cand1);
+            Assert.IsFalse(recommendBtn.interactable, "Memilih kandidat lain setelah sesi selesai tidak boleh mengaktifkan ulang Recommend.");
+            Assert.AreEqual(prevClientAvailability, client.availability, "Availability klien tidak boleh di-reset paksa.");
+            Assert.AreEqual(prevCandAvailability, repo.Get(cand0).availability, "Availability kandidat tidak boleh di-reset paksa.");
+            Assert.AreEqual(1, outcomeCount);
         }
 
         [Test]
