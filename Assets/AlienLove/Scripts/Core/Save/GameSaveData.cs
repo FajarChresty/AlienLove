@@ -44,6 +44,7 @@ namespace AlienLove.Matchmaking
         public List<string> unlockedClientIds = new List<string>();
         public List<string> unlockedCandidateIds = new List<string>();
         public List<string> completedClientIds = new List<string>();
+        public List<CompletedCaseRecord> completedCases = new List<CompletedCaseRecord>();
 
         public List<PersonalRelationshipState> socialRelationships = new List<PersonalRelationshipState>();
         public int lastReadNewsDay = 0;

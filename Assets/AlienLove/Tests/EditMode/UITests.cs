@@ -514,5 +514,200 @@ namespace AlienLove.Matchmaking.Tests
             Assert.AreEqual(DayPhase.Evening, eco.CurrentPhase, "Menekan lagi saat sudah Evening tidak boleh melompat ke Night");
             Assert.AreEqual(LocationType.Downtown, eco.CurrentLocation);
         }
+
+        [Test]
+        public void CompletedCasesLogView_DisplaysCasesAndFilters()
+        {
+            var logObj = new GameObject("CompletedCasesLogView", typeof(RectTransform));
+            logObj.transform.SetParent(testRoot.transform);
+            var logView = logObj.AddComponent<CompletedCasesLogView>();
+            logView.Initialize();
+
+            var cases = new List<CompletedCaseRecord>
+            {
+                new CompletedCaseRecord
+                {
+                    outcomeId = "o1",
+                    dayResolved = 1,
+                    clientId = "C1",
+                    clientName = "Zara",
+                    clientOrigin = "Aquaris",
+                    candidateId = "K1",
+                    candidateName = "Lior",
+                    category = MatchCategory.PerfectSuccess,
+                    hasCompatibilityScore = true,
+                    finalScore = 100.0,
+                    paymentDelta = 30
+                },
+                new CompletedCaseRecord
+                {
+                    outcomeId = "o2",
+                    dayResolved = 2,
+                    clientId = "C2",
+                    clientName = "Kael",
+                    clientOrigin = "Pyros",
+                    candidateId = "K2",
+                    candidateName = "Vex",
+                    category = MatchCategory.VeryBadFailure,
+                    isSevere = true,
+                    hasCompatibilityScore = true,
+                    finalScore = 5.0,
+                    paymentDelta = -15,
+                    dealBreakerReason = "Melanggar deal-breaker utama"
+                },
+                new CompletedCaseRecord
+                {
+                    outcomeId = "o3",
+                    dayResolved = 3,
+                    clientId = "C3",
+                    clientName = "Mira",
+                    clientOrigin = "Verdant",
+                    wasNoRecommendation = true,
+                    clientAcceptedOptIn = true,
+                    paymentDelta = 0
+                }
+            };
+
+            Assert.DoesNotThrow(() => logView.SetCases(cases));
+            Assert.AreEqual(3, logView.Cases.Count);
+            Assert.DoesNotThrow(() => logView.SetFilter(CompletedCasesLogView.LogFilter.SuccessOnly));
+            Assert.DoesNotThrow(() => logView.SetFilter(CompletedCasesLogView.LogFilter.FailureOrPenalty));
+            Assert.DoesNotThrow(() => logView.SetFilter(CompletedCasesLogView.LogFilter.NoRecommendation));
+            Assert.DoesNotThrow(() => logView.SetFilter(CompletedCasesLogView.LogFilter.All));
+        }
+
+        [Test]
+        public void DemoCompleteModalView_ShowsWeeklySummaryAndFiresActions()
+        {
+            var demoObj = new GameObject("DemoCompleteModal", typeof(RectTransform));
+            demoObj.transform.SetParent(testRoot.transform);
+            var demoModal = demoObj.AddComponent<DemoCompleteModalView>();
+            demoModal.Initialize();
+
+            var report = new WeeklySummaryReport
+            {
+                weekNumber = 1,
+                startingCredits = 40,
+                matchmakingEarnings = 75,
+                foodExpenses = 18,
+                otherExpenses = 0,
+                rentFee = 50,
+                finalCreditsBeforeRent = 97,
+                netBalanceAfterRent = 47,
+                canAffordRent = true,
+                clientsServed = 6,
+                successfulMatches = 5,
+                daysStarved = 0
+            };
+
+            var cases = new List<CompletedCaseRecord>
+            {
+                new CompletedCaseRecord
+                {
+                    outcomeId = "o1",
+                    dayResolved = 1,
+                    clientId = "C1",
+                    clientName = "Zara",
+                    candidateId = "K1",
+                    candidateName = "Lior",
+                    category = MatchCategory.PerfectSuccess,
+                    hasCompatibilityScore = true,
+                    finalScore = 100.0,
+                    paymentDelta = 30
+                }
+            };
+
+            Assert.DoesNotThrow(() => demoModal.ShowSummary(report, cases));
+            Assert.IsTrue(demoObj.activeSelf);
+
+            bool replayCalled = false;
+            bool titleCalled = false;
+            demoModal.OnReplayRequested += () => replayCalled = true;
+            demoModal.OnReturnToTitleRequested += () => titleCalled = true;
+
+            var replayBtn = demoObj.transform.Find("DemoCompleteCard/ActionRow/ReplayBtn")?.GetComponent<UnityEngine.UI.Button>();
+            var titleBtn = demoObj.transform.Find("DemoCompleteCard/ActionRow/ReturnTitleBtn")?.GetComponent<UnityEngine.UI.Button>();
+            Assert.IsNotNull(replayBtn);
+            Assert.IsNotNull(titleBtn);
+
+            replayBtn.onClick.Invoke();
+            Assert.IsTrue(replayCalled);
+
+            demoModal.ShowSummary(report, cases);
+            titleBtn.onClick.Invoke();
+            Assert.IsTrue(titleCalled);
+        }
+
+        [Test]
+        public void TitleScreenController_BuildsUIAndTogglesSettings()
+        {
+            string prevSaveJson = PlayerPrefs.HasKey(GameSaveSystem.DefaultPlayerPrefsKey)
+                ? PlayerPrefs.GetString(GameSaveSystem.DefaultPlayerPrefsKey, "")
+                : null;
+            try
+            {
+                var titleObj = new GameObject("TitleScreen");
+                titleObj.transform.SetParent(testRoot.transform);
+                var titleCtrl = titleObj.AddComponent<TitleScreenController>();
+                titleCtrl.Initialize();
+
+                Assert.IsFalse(titleCtrl.IsSettingsOpen);
+                titleCtrl.OpenSettings();
+                Assert.IsTrue(titleCtrl.IsSettingsOpen);
+                titleCtrl.CloseSettings();
+                Assert.IsFalse(titleCtrl.IsSettingsOpen);
+
+                var sampleSave = new GameSaveData
+                {
+                    currentDay = 3,
+                    credits = 65
+                };
+                GameSaveSystem.SaveToPlayerPrefs(sampleSave);
+                titleCtrl.RefreshSaveAvailability();
+                Assert.IsTrue(titleCtrl.IsContinueInteractable);
+            }
+            finally
+            {
+                if (prevSaveJson != null)
+                {
+                    PlayerPrefs.SetString(GameSaveSystem.DefaultPlayerPrefsKey, prevSaveJson);
+                    PlayerPrefs.Save();
+                }
+                else
+                {
+                    GameSaveSystem.DeletePlayerPrefsSave();
+                }
+            }
+        }
+
+        [Test]
+        public void GameSaveSystem_PreservesCompletedCasesLog()
+        {
+            var data = new GameSaveData();
+            data.completedCases.Add(new CompletedCaseRecord
+            {
+                outcomeId = "o_test",
+                dayResolved = 4,
+                clientId = "C_04",
+                clientName = "Nyx",
+                clientOrigin = "Aquaris",
+                candidateId = "K_09",
+                candidateName = "Orin",
+                category = MatchCategory.NormalSuccess,
+                hasCompatibilityScore = true,
+                finalScore = 82.5,
+                paymentDelta = 15
+            });
+
+            string json = GameSaveSystem.ToJson(data, false);
+            var restored = GameSaveSystem.FromJson(json);
+
+            Assert.IsNotNull(restored);
+            Assert.AreEqual(1, restored.completedCases.Count);
+            Assert.AreEqual("Nyx", restored.completedCases[0].clientName);
+            Assert.AreEqual("Orin", restored.completedCases[0].candidateName);
+            Assert.AreEqual(82.5, restored.completedCases[0].finalScore, 0.01);
+            Assert.AreEqual(15, restored.completedCases[0].paymentDelta);
+        }
     }
 }

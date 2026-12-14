@@ -22,7 +22,8 @@ namespace AlienLove.Matchmaking
             CalendarManager cal,
             CandidateDatabase db,
             ProgressionScheduler scheduler = null,
-            IEnumerable<string> completedClients = null)
+            IEnumerable<string> completedClients = null,
+            IEnumerable<CompletedCaseRecord> completedCases = null)
         {
             var data = new GameSaveData
             {
@@ -99,6 +100,11 @@ namespace AlienLove.Matchmaking
             if (completedClients != null)
             {
                 data.completedClientIds.AddRange(completedClients);
+            }
+
+            if (completedCases != null)
+            {
+                data.completedCases.AddRange(completedCases);
             }
 
             var socialMgr = UnityEngine.Object.FindFirstObjectByType<SocialInteractionManager>();

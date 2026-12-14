@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using AlienLove.Matchmaking;
 using AlienLove.Matchmaking.Dummy;
@@ -26,10 +27,12 @@ namespace AlienLove.UI
 
         private readonly List<string> clientIds = new List<string>();
         private readonly HashSet<string> completedClientIds = new HashSet<string>();
+        private readonly List<CompletedCaseRecord> completedCaseRecords = new List<CompletedCaseRecord>();
 
         public ProgressionScheduler Scheduler => progressionScheduler;
         public IReadOnlyList<string> UnlockedClientIds => clientIds;
         public IReadOnlyCollection<string> CompletedClientIds => completedClientIds;
+        public IReadOnlyList<CompletedCaseRecord> CompletedCaseRecords => completedCaseRecords;
         public int AvailableCandidateCount => db != null ? db.GetAvailableCandidates().Count : 0;
 
         private Canvas rootCanvas;
@@ -39,16 +42,19 @@ namespace AlienLove.UI
         private Button tabCvBtn;
         private Button tabInterviewBtn;
         private Button tabCandidatesBtn;
+        private Button tabCasesLogBtn;
         private Button finishWorkBtn;
         private Text finishWorkBtnText;
 
         private GameObject cvPanelObj;
         private GameObject interviewPanelObj;
         private GameObject candidatePanelObj;
+        private GameObject casesLogPanelObj;
 
         private ProfileCardView clientProfileView;
         private InterviewView interviewView;
         private CandidateSelectionView candidateSelectionView;
+        private CompletedCasesLogView completedCasesLogView;
         private OutcomePopupView outcomePopupView;
         private MenuModalView menuModalView;
 
@@ -56,8 +62,9 @@ namespace AlienLove.UI
         private LocationNavigationManager locationNavManager;
         private WeeklySummaryModalView weeklySummaryModalView;
         private EvictionGameOverModalView evictionGameOverModalView;
+        private DemoCompleteModalView demoCompleteModalView;
 
-        public enum TabState { ClientCv, Interview, CandidateSelection }
+        public enum TabState { ClientCv, Interview, CandidateSelection, CompletedCasesLog }
         private TabState currentTab = TabState.ClientCv;
 
         private void Awake()
@@ -67,8 +74,27 @@ namespace AlienLove.UI
 
         private void Start()
         {
-            InitializeCoreSystem();
-            StartClientSession(currentClientIndex);
+            if (Application.isPlaying && !GameLaunchContext.HasEnteredFromTitleScreen &&
+                Application.CanStreamedLevelBeLoaded("TitleScreen"))
+            {
+                SceneManager.LoadScene("TitleScreen");
+                return;
+            }
+
+            if (GameLaunchContext.ShouldLoadSavedGame)
+            {
+                GameLaunchContext.ShouldLoadSavedGame = false;
+                if (!LoadSession())
+                {
+                    InitializeCoreSystem();
+                    StartClientSession(currentClientIndex);
+                }
+            }
+            else
+            {
+                InitializeCoreSystem();
+                StartClientSession(currentClientIndex);
+            }
             StartCoroutine(RefreshCanvasSharpnessAfterLayout());
         }
 
@@ -108,6 +134,8 @@ namespace AlienLove.UI
             content = new InterviewContent();
             progressionScheduler = new ProgressionScheduler();
             completedClientIds.Clear();
+            completedCaseRecords.Clear();
+            if (completedCasesLogView != null) completedCasesLogView.SetCases(completedCaseRecords);
             DummyDataFactory.PopulateWithScheduler(repo, db, content, progressionScheduler, seed);
 
             var eco = GameEconomyManager.Instance;
@@ -306,9 +334,42 @@ namespace AlienLove.UI
             }
 
             var eco = GameEconomyManager.Instance;
+            int paymentDelta = 0;
             if (eco != null)
             {
-                eco.ProcessMatchOutcome(outcome, baseFee: 15);
+                paymentDelta = eco.ProcessMatchOutcome(outcome, baseFee: 15);
+            }
+            else if (outcome.isSevere)
+            {
+                paymentDelta = -GameEconomyManager.DefaultSevereLawsuitPenalty;
+            }
+            else if (!outcome.wasNoRecommendation && outcome.category != MatchCategory.NormalFailure)
+            {
+                paymentDelta = Mathf.RoundToInt((float)(GameEconomyManager.DefaultBaseMatchmakingFee * outcome.paymentMultiplier));
+            }
+
+            var caseRecord = new CompletedCaseRecord
+            {
+                outcomeId = outcome.outcomeId,
+                dayResolved = eco != null ? eco.CurrentDay : 1,
+                clientId = outcome.clientId,
+                clientName = client != null ? client.displayName : outcome.clientId,
+                clientOrigin = client != null ? client.originId : "",
+                candidateId = outcome.candidateId,
+                candidateName = cand != null ? cand.displayName : "",
+                wasNoRecommendation = outcome.wasNoRecommendation,
+                clientAcceptedOptIn = outcome.clientAcceptedOptIn,
+                category = outcome.category,
+                isSevere = outcome.isSevere,
+                hasCompatibilityScore = outcome.hasCompatibilityScore,
+                finalScore = outcome.finalScore,
+                paymentDelta = paymentDelta,
+                dealBreakerReason = outcome.dealBreakerReason
+            };
+            completedCaseRecords.Add(caseRecord);
+            if (completedCasesLogView != null)
+            {
+                completedCasesLogView.SetCases(completedCaseRecords);
             }
 
             if (Application.isPlaying)
@@ -419,6 +480,11 @@ namespace AlienLove.UI
             if (cvPanelObj != null) cvPanelObj.SetActive(tab == TabState.ClientCv);
             if (interviewPanelObj != null) interviewPanelObj.SetActive(tab == TabState.Interview);
             if (candidatePanelObj != null) candidatePanelObj.SetActive(tab == TabState.CandidateSelection);
+            if (casesLogPanelObj != null) casesLogPanelObj.SetActive(tab == TabState.CompletedCasesLog);
+            if (tab == TabState.CompletedCasesLog && completedCasesLogView != null)
+            {
+                completedCasesLogView.SetCases(completedCaseRecords);
+            }
 
             UpdateTabButtonStyles();
             UpdateSessionStatus();
@@ -432,6 +498,7 @@ namespace AlienLove.UI
             SetButtonColor(tabCvBtn, currentTab == TabState.ClientCv ? activeCol : inactiveCol);
             SetButtonColor(tabInterviewBtn, currentTab == TabState.Interview ? activeCol : inactiveCol);
             SetButtonColor(tabCandidatesBtn, currentTab == TabState.CandidateSelection ? activeCol : inactiveCol);
+            SetButtonColor(tabCasesLogBtn, currentTab == TabState.CompletedCasesLog ? activeCol : inactiveCol);
         }
 
         private void SetButtonColor(Button btn, Color c)
@@ -490,7 +557,7 @@ namespace AlienLove.UI
             cs.matchWidthOrHeight = 0.5f;
             cs.dynamicPixelsPerUnit = 2.5f;
 
-            string[] oldNames = { "AlienLove_RootContainer", "MainMatchmakingUI", "OutcomePopup", "MenuModal", "WeeklySummaryModal", "EvictionModal" };
+            string[] oldNames = { "AlienLove_RootContainer", "MainMatchmakingUI", "OutcomePopup", "MenuModal", "WeeklySummaryModal", "EvictionModal", "DemoCompleteModal" };
             foreach (var n in oldNames)
             {
                 var oldObj = rootCanvas.transform.Find(n);
@@ -667,6 +734,12 @@ namespace AlienLove.UI
             });
             ConfigureTabButton(tabCandidatesBtn, 210);
 
+            tabCasesLogBtn = UIStyleHelper.CreateButton(tabRow.transform, "TabCasesLog", "4. Log Kasus Selesai", UIStyleHelper.ColorPrimary, () =>
+            {
+                SwitchTab(TabState.CompletedCasesLog);
+            });
+            ConfigureTabButton(tabCasesLogBtn, 200);
+
             GameObject viewsContainer = new GameObject("ViewsContainer", typeof(RectTransform));
             viewsContainer.transform.SetParent(officePanel.transform, false);
             LayoutElement vcLe = viewsContainer.AddComponent<LayoutElement>();
@@ -690,6 +763,13 @@ namespace AlienLove.UI
             UIStyleHelper.SetRectFull(candidatePanelObj.GetComponent<RectTransform>());
             candidateSelectionView = candidatePanelObj.AddComponent<CandidateSelectionView>();
             candidateSelectionView.Initialize();
+
+            casesLogPanelObj = new GameObject("CompletedCasesLogView", typeof(RectTransform));
+            casesLogPanelObj.transform.SetParent(viewsContainer.transform, false);
+            UIStyleHelper.SetRectFull(casesLogPanelObj.GetComponent<RectTransform>());
+            completedCasesLogView = casesLogPanelObj.AddComponent<CompletedCasesLogView>();
+            completedCasesLogView.Initialize();
+            completedCasesLogView.SetCases(completedCaseRecords);
 
             candidateSelectionView.OnRecommended += (candId) =>
             {
@@ -724,6 +804,7 @@ namespace AlienLove.UI
             menuModalView.Initialize();
             menuModalView.OnSaveRequested += HandleSaveSession;
             menuModalView.OnLoadRequested += HandleLoadSession;
+            menuModalView.OnTitleRequested += ReturnToTitleScreen;
 
             GameObject weeklyObj = new GameObject("WeeklySummaryModal", typeof(RectTransform));
             weeklyObj.transform.SetParent(canvasTransform, false);
@@ -736,6 +817,38 @@ namespace AlienLove.UI
             UIStyleHelper.SetRectFull(evictionObj.GetComponent<RectTransform>());
             evictionGameOverModalView = evictionObj.AddComponent<EvictionGameOverModalView>();
             evictionGameOverModalView.Initialize();
+
+            GameObject demoCompleteObj = new GameObject("DemoCompleteModal", typeof(RectTransform));
+            demoCompleteObj.transform.SetParent(canvasTransform, false);
+            UIStyleHelper.SetRectFull(demoCompleteObj.GetComponent<RectTransform>());
+            demoCompleteModalView = demoCompleteObj.AddComponent<DemoCompleteModalView>();
+            demoCompleteModalView.Initialize();
+
+            if (weeklySummaryModalView != null)
+            {
+                weeklySummaryModalView.OnWeekAdvanceSuccess += () =>
+                {
+                    if (demoCompleteModalView != null)
+                    {
+                        demoCompleteModalView.ShowSummary(weeklySummaryModalView.CurrentReport, completedCaseRecords);
+                    }
+                };
+            }
+
+            if (demoCompleteModalView != null)
+            {
+                demoCompleteModalView.OnReplayRequested += () =>
+                {
+                    var activeEco = GameEconomyManager.Instance;
+                    if (activeEco != null) activeEco.RestartGame();
+                    InitializeCoreSystem();
+                    StartClientSession(0);
+                    SwitchTab(TabState.ClientCv);
+                    if (locationNavManager != null) locationNavManager.SwitchLocation(LocationType.Office);
+                };
+
+                demoCompleteModalView.OnReturnToTitleRequested += ReturnToTitleScreen;
+            }
 
             if (eco != null)
             {
@@ -770,7 +883,7 @@ namespace AlienLove.UI
         {
             var eco = GameEconomyManager.Instance;
             var cal = CalendarManager.HasInstance ? CalendarManager.Instance : null;
-            var data = GameSaveSystem.CaptureGameState(eco, cal, db, progressionScheduler, completedClientIds);
+            var data = GameSaveSystem.CaptureGameState(eco, cal, db, progressionScheduler, completedClientIds, completedCaseRecords);
             bool savedFile = GameSaveSystem.SaveToFile(data);
             GameSaveSystem.SaveToPlayerPrefs(data);
             return savedFile;
@@ -797,6 +910,13 @@ namespace AlienLove.UI
                 }
             }
 
+            completedCaseRecords.Clear();
+            if (data.completedCases != null)
+            {
+                completedCaseRecords.AddRange(data.completedCases);
+            }
+            if (completedCasesLogView != null) completedCasesLogView.SetCases(completedCaseRecords);
+
             RefreshUnlockedClientList();
             StartFirstActiveClient();
 
@@ -804,6 +924,20 @@ namespace AlienLove.UI
             if (candidateSelectionView != null) candidateSelectionView.RefreshCandidateList();
             if (locationNavManager != null && eco != null) locationNavManager.SwitchLocation(eco.CurrentLocation);
             return true;
+        }
+
+        public void ReturnToTitleScreen()
+        {
+            GameLaunchContext.ShouldLoadSavedGame = false;
+            GameLaunchContext.HasEnteredFromTitleScreen = false;
+            if (Application.CanStreamedLevelBeLoaded("TitleScreen"))
+            {
+                SceneManager.LoadScene("TitleScreen");
+            }
+            else
+            {
+                Debug.LogWarning("[MatchmakingUI] Scene 'TitleScreen' belum terdaftar di Build Settings.");
+            }
         }
 
         private void HandleSaveSession()

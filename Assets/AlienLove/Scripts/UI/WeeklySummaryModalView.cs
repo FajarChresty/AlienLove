@@ -15,6 +15,7 @@ namespace AlienLove.UI
 
         private WeeklySummaryReport currentReport;
 
+        public WeeklySummaryReport CurrentReport => currentReport;
         public event Action OnWeekAdvanceSuccess;
         public event Action<string> OnEvictionRequested;
 

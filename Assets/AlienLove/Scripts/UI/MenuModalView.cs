@@ -16,6 +16,7 @@ namespace AlienLove.UI
         public event Action OnResumeRequested;
         public event Action OnSaveRequested;
         public event Action OnLoadRequested;
+        public event Action OnTitleRequested;
 
         public void Initialize()
         {
@@ -170,7 +171,15 @@ namespace AlienLove.UI
 
             CreateMenuButton(leftCol.transform, "TitleBtn", "Layar Judul (Title Screen)", new Color(0.35f, 0.22f, 0.28f), () =>
             {
-                ShowFeedback("Kembali ke Layar Judul Utama.");
+                if (OnTitleRequested != null)
+                {
+                    Hide();
+                    OnTitleRequested();
+                }
+                else
+                {
+                    ShowFeedback("Kembali ke Layar Judul Utama.");
+                }
             });
 
             CreateMenuButton(leftCol.transform, "ResumeBtn", "Kembali ke Meja Kerja", UIStyleHelper.ColorPrimary, () =>
