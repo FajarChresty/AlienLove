@@ -26,6 +26,10 @@ namespace AlienLove.Matchmaking
 
         public int credits = 40;
         public FoodId todayFoodEaten = FoodId.None;
+        public FoodId activeNutritionFood = FoodId.Standard;
+        public int consecutiveDaysStarved = 0;
+        public bool snackBonusUsedToday = false;
+        public int remainingActionSlots = 2;
         public int weekStartingCredits = 40;
         public int weekGrossEarnings = 0;
         public int weekFoodExpenses = 0;

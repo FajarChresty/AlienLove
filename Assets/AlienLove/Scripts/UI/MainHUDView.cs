@@ -10,6 +10,7 @@ namespace AlienLove.UI
         private Text creditsText;
         private Text calendarPhaseText;
         private Text foodStatusText;
+        private Text staminaSlotText;
         private Text rentTargetText;
         private Text locationBadgeText;
 
@@ -57,9 +58,15 @@ namespace AlienLove.UI
 
             var foodPanel = UIStyleHelper.CreatePanel(transform, "FoodBadge", new Color(0.10f, 0.14f, 0.18f), new RectOffset(10, 10, 4, 4));
             var foodLe = foodPanel.AddComponent<LayoutElement>();
-            foodLe.minWidth = 180;
-            foodLe.preferredWidth = 200;
+            foodLe.minWidth = 165;
+            foodLe.preferredWidth = 180;
             foodStatusText = UIStyleHelper.CreateText(foodPanel.transform, "FoodTxt", "Makan: Belum Makan", 12, UIStyleHelper.ColorDanger, FontStyle.Normal, TextAnchor.MiddleCenter);
+
+            var staminaPanel = UIStyleHelper.CreatePanel(transform, "StaminaSlotBadge", new Color(0.10f, 0.16f, 0.22f), new RectOffset(10, 10, 4, 4));
+            var stLe = staminaPanel.AddComponent<LayoutElement>();
+            stLe.minWidth = 205;
+            stLe.preferredWidth = 225;
+            staminaSlotText = UIStyleHelper.CreateText(staminaPanel.transform, "StaminaSlotTxt", "Kuota: 3/sesi | Slot: 2/2", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold, TextAnchor.MiddleCenter);
 
             var rentPanel = UIStyleHelper.CreatePanel(transform, "RentBadge", new Color(0.14f, 0.10f, 0.12f), new RectOffset(10, 10, 4, 4));
             var rentLe = rentPanel.AddComponent<LayoutElement>();
@@ -115,6 +122,12 @@ namespace AlienLove.UI
             eco.OnDayOrPhaseChanged += (d, p) => RefreshHUD();
             eco.OnLocationChanged += l => UpdateLocationButtons(l);
             eco.OnFoodConsumed += (f, m) => RefreshHUD();
+            eco.OnStaminaChanged += RefreshHUD;
+
+            if (CalendarManager.HasInstance && CalendarManager.Instance != null)
+            {
+                CalendarManager.Instance.OnActionSlotsChanged += (rem, max) => RefreshHUD();
+            }
         }
 
         public void RefreshHUD()
@@ -163,6 +176,29 @@ namespace AlienLove.UI
                 }
             }
 
+            if (staminaSlotText != null)
+            {
+                int quota = eco.GetInterviewQuestionQuota();
+                int remSlots = CalendarManager.HasInstance && CalendarManager.Instance != null
+                    ? CalendarManager.Instance.RemainingActionSlots
+                    : DailyScheduleService.MaxDailyActionSlots;
+                int maxSlots = DailyScheduleService.MaxDailyActionSlots;
+
+                staminaSlotText.text = string.Format("Kuota: {0}/sesi | Slot: {1}/{2}", quota, remSlots, maxSlots);
+                if (eco.ConsecutiveDaysStarved > 0 || quota <= 1)
+                {
+                    staminaSlotText.color = UIStyleHelper.ColorDanger;
+                }
+                else if (remSlots == 0 || quota == 2)
+                {
+                    staminaSlotText.color = UIStyleHelper.ColorWarning;
+                }
+                else
+                {
+                    staminaSlotText.color = UIStyleHelper.ColorSuccess;
+                }
+            }
+
             if (rentTargetText != null)
             {
                 int remaining = Mathf.Max(0, 50 - eco.Credits);
@@ -188,9 +224,28 @@ namespace AlienLove.UI
             Color inactiveDowntown = new Color(0.14f, 0.20f, 0.32f);
             Color inactiveHome = new Color(0.24f, 0.20f, 0.16f);
 
-            SetButtonColor(navOfficeBtn, loc == LocationType.Office ? activeCol : inactiveOffice);
-            SetButtonColor(navDowntownBtn, loc == LocationType.Downtown ? activeCol : inactiveDowntown);
+            var eco = GameEconomyManager.HasInstance ? GameEconomyManager.Instance : null;
+            DayPhase phase = eco != null ? eco.CurrentPhase : DayPhase.WorkHours;
+            int day = eco != null ? eco.CurrentDay : 1;
+
+            string officeReason;
+            bool officeOpen = DailyScheduleService.IsLocationAvailable(LocationType.Office, day, phase, out officeReason);
+            string downtownReason;
+            bool downtownOpen = DailyScheduleService.IsLocationAvailable(LocationType.Downtown, day, phase, out downtownReason);
+
+            SetButtonColor(navOfficeBtn, loc == LocationType.Office ? activeCol : (officeOpen ? inactiveOffice : new Color(0.14f, 0.14f, 0.18f)));
+            SetButtonColor(navDowntownBtn, loc == LocationType.Downtown ? activeCol : (downtownOpen ? inactiveDowntown : new Color(0.14f, 0.14f, 0.18f)));
             SetButtonColor(navHomeBtn, loc == LocationType.Home ? activeCol : inactiveHome);
+
+            SetButtonLabel(navOfficeBtn, officeOpen ? "Kantor" : "Kantor (Tutup)");
+            SetButtonLabel(navDowntownBtn, downtownOpen ? "Kota/Kafe" : "Kota (Tutup)");
+        }
+
+        private void SetButtonLabel(Button btn, string text)
+        {
+            if (btn == null) return;
+            var t = btn.GetComponentInChildren<Text>();
+            if (t != null) t.text = text;
         }
 
         private void SetButtonColor(Button btn, Color c)

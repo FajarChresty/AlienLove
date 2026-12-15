@@ -308,7 +308,10 @@ namespace AlienLove.UI
             }
 
             string hexCol = ColorUtility.ToHtmlStringRGB(foodCol);
-            statusText.text = string.Format("Makanan Terkonsumsi Hari Ini: <color=#{0}>{1}</color>", hexCol, foodLabel);
+            int quota = eco.GetInterviewQuestionQuota();
+            string staminaLabel = eco.GetStaminaStatusLabel();
+            statusText.text = string.Format("Makanan Hari Ini: <color=#{0}>{1}</color>  |  Stamina: {2} (Kuota Tanya: {3}/sesi)",
+                hexCol, foodLabel, staminaLabel, quota);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace AlienLove.UI
         private Image clientAvatarImg;
         private Image clientAvatarFrame;
         private Text clientSpeakerNameText;
+        private Text questionQuotaText;
         private Text playerQuestionText;
         private Text dialogueAnswerText;
         private Text repeatNoticeText;
@@ -184,8 +185,21 @@ namespace AlienLove.UI
             lcVlg.childForceExpandWidth = true;
             lcVlg.childForceExpandHeight = false;
 
-            var qh = UIStyleHelper.CreateText(leftCol.transform, "QHeader", "Pilih Pertanyaan Wawancara (Klik Tombol untuk Bertanya):", 12, UIStyleHelper.ColorTextSecondary, FontStyle.Bold);
-            qh.gameObject.AddComponent<LayoutElement>().preferredHeight = 20;
+            var qHeaderRow = new GameObject("QHeaderRow", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            qHeaderRow.transform.SetParent(leftCol.transform, false);
+            var qhrLe = qHeaderRow.AddComponent<LayoutElement>();
+            qhrLe.preferredHeight = 22;
+            qhrLe.minHeight = 22;
+            var qhrHlg = qHeaderRow.GetComponent<HorizontalLayoutGroup>();
+            qhrHlg.childControlWidth = true;
+            qhrHlg.childControlHeight = true;
+            qhrHlg.childForceExpandWidth = false;
+
+            var qh = UIStyleHelper.CreateText(qHeaderRow.transform, "QHeader", "Pilih Pertanyaan Wawancara:", 12, UIStyleHelper.ColorTextSecondary, FontStyle.Bold);
+            qh.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            questionQuotaText = UIStyleHelper.CreateText(qHeaderRow.transform, "QuotaText", "Kuota: 3 / 3", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold, TextAnchor.MiddleRight);
+            questionQuotaText.gameObject.AddComponent<LayoutElement>().minWidth = 220;
 
             RectTransform questionsContent;
             ScrollRect questionsSr = UIStyleHelper.CreateScrollView(leftCol.transform, "QuestionsScrollView", out questionsContent);
@@ -260,6 +274,17 @@ namespace AlienLove.UI
             activeTopicButtons.Clear();
 
             var topics = controller.GetInterviewTopics(currentClientId);
+            UpdateQuotaDisplay();
+
+            bool hasQuota = controller.CanAskMoreQuestions;
+            if (!hasQuota)
+            {
+                var exhaustedNotice = UIStyleHelper.CreateText(questionsContainer, "QuotaExhausted",
+                    "Kuota pertanyaan sesi ini habis karena batas stamina! Makanlah di Kafe untuk memulihkan stamina.",
+                    12, UIStyleHelper.ColorDanger, FontStyle.Bold);
+                activeTopicButtons.Add(exhaustedNotice.gameObject);
+            }
+
             if (topics == null || topics.Count == 0)
             {
                 var empty = UIStyleHelper.CreateText(questionsContainer, "Empty", "(Tidak ada pertanyaan yang tersedia saat ini)", 12, UIStyleHelper.ColorTextMuted);
@@ -274,12 +299,15 @@ namespace AlienLove.UI
                 bool asked = topic.alreadyAsked;
 
                 string buttonLabel = (asked ? "[Sudah Diajukan]  " : "[Tanya]  ") + qText;
-                Color btnColor = asked ? new Color(0.18f, 0.22f, 0.30f) : UIStyleHelper.ColorPrimary;
+                Color btnColor = !hasQuota
+                    ? new Color(0.14f, 0.14f, 0.18f)
+                    : (asked ? new Color(0.18f, 0.22f, 0.30f) : UIStyleHelper.ColorPrimary);
 
                 Button btn = UIStyleHelper.CreateButton(questionsContainer, "Topic_" + topicId, buttonLabel, btnColor, () =>
                 {
                     OnTopicClicked(topicId, qText);
                 });
+                btn.interactable = hasQuota;
 
                 LayoutElement ble = btn.GetComponent<LayoutElement>();
                 ble.minHeight = 44;
@@ -287,6 +315,27 @@ namespace AlienLove.UI
 
                 activeTopicButtons.Add(btn.gameObject);
             }
+        }
+
+        private void UpdateQuotaDisplay()
+        {
+            if (questionQuotaText == null || controller == null) return;
+
+            int maxQ = controller.MaxInterviewQuestions;
+            if (maxQ < 0)
+            {
+                questionQuotaText.text = "Kuota: Tidak Terbatas";
+                questionQuotaText.color = UIStyleHelper.ColorSuccess;
+                return;
+            }
+
+            int remQ = controller.RemainingInterviewQuestions;
+            string staminaLabel = GameEconomyManager.HasInstance && GameEconomyManager.Instance != null
+                ? GameEconomyManager.Instance.GetStaminaStatusLabel()
+                : "Normal";
+
+            questionQuotaText.text = string.Format("Kuota: {0}/{1} | {2}", remQ, maxQ, staminaLabel);
+            questionQuotaText.color = remQ == 0 ? UIStyleHelper.ColorDanger : (remQ == 1 ? UIStyleHelper.ColorWarning : UIStyleHelper.ColorSuccess);
         }
 
         private void OnTopicClicked(string topicId, string questionText)

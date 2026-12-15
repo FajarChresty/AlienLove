@@ -37,6 +37,7 @@ namespace AlienLove.Matchmaking
                 data.currentWeek = cal.CurrentWeek;
                 data.currentDayState = cal.CurrentState;
                 data.isDemoCompleted = cal.IsDemoCompleted;
+                data.remainingActionSlots = cal.RemainingActionSlots;
             }
 
             if (eco != null)
@@ -44,6 +45,9 @@ namespace AlienLove.Matchmaking
                 data.credits = eco.Credits;
                 data.currentLocation = eco.CurrentLocation;
                 data.todayFoodEaten = eco.TodayFoodEaten;
+                data.activeNutritionFood = eco.ActiveNutritionFood;
+                data.consecutiveDaysStarved = eco.ConsecutiveDaysStarved;
+                data.snackBonusUsedToday = eco.SnackBonusUsedToday;
 
                 data.weekStartingCredits = eco.WeekStartingCredits;
                 data.weekGrossEarnings = eco.WeekGrossEarnings;
@@ -134,7 +138,7 @@ namespace AlienLove.Matchmaking
 
             if (cal != null)
             {
-                cal.RestoreCalendarState(data.currentDay, data.currentWeek, data.currentDayState, data.isDemoCompleted);
+                cal.RestoreCalendarState(data.currentDay, data.currentWeek, data.currentDayState, data.isDemoCompleted, data.remainingActionSlots);
             }
 
             if (eco != null)
@@ -158,7 +162,10 @@ namespace AlienLove.Matchmaking
                     data.daysStarved,
                     data.totalLifetimeEarnings,
                     data.totalClientsMatched,
-                    data.totalDaysSurvived
+                    data.totalDaysSurvived,
+                    data.activeNutritionFood,
+                    data.consecutiveDaysStarved,
+                    data.snackBonusUsedToday
                 );
             }
 

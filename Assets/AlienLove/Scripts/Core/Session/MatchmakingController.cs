@@ -113,6 +113,46 @@ namespace AlienLove.Matchmaking
             return interview.GetAvailableTopics(CurrentSession.sessionId, characterId);
         }
 
+        public void SetInterviewQuestionQuota(int maxQuestions)
+        {
+            if (interview != null)
+            {
+                interview.SetMaxQuestionsPerSession(maxQuestions);
+            }
+        }
+
+        public int MaxInterviewQuestions
+        {
+            get { return interview != null ? interview.MaxQuestionsPerSession : -1; }
+        }
+
+        public int UsedInterviewQuestions
+        {
+            get
+            {
+                if (interview == null || CurrentSession == null) return 0;
+                return interview.GetQuestionsAskedInSession(CurrentSession.sessionId);
+            }
+        }
+
+        public int RemainingInterviewQuestions
+        {
+            get
+            {
+                if (interview == null || CurrentSession == null) return int.MaxValue;
+                return interview.GetRemainingQuestionsInSession(CurrentSession.sessionId);
+            }
+        }
+
+        public bool CanAskMoreQuestions
+        {
+            get
+            {
+                if (interview == null || CurrentSession == null) return false;
+                return interview.HasRemainingQuestions(CurrentSession.sessionId);
+            }
+        }
+
         public OperationResult Ask(string characterId, string topicId, out InterviewResponse response)
         {
             response = null;

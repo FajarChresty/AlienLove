@@ -502,19 +502,23 @@ namespace AlienLove.UI
 
             if (homeTodayMealBadgeText != null)
             {
+                int quota = eco.GetInterviewQuestionQuota();
                 if (eco.TodayFoodEaten == FoodId.None)
                 {
-                    homeTodayMealBadgeText.text = "Makan Hari Ini: Belum Makan (Segera ke Pusat Kota)";
+                    string starveWarn = eco.ConsecutiveDaysStarved > 0
+                        ? string.Format(" (Lapar {0}/3 hari!)", eco.ConsecutiveDaysStarved)
+                        : "";
+                    homeTodayMealBadgeText.text = string.Format("Makan: Belum Makan{0} | Kuota Tanya: {1}/sesi", starveWarn, quota);
                     homeTodayMealBadgeText.color = UIStyleHelper.ColorDanger;
                 }
                 else if (eco.TodayFoodEaten == FoodId.Snack)
                 {
-                    homeTodayMealBadgeText.text = "Makan Hari Ini: Snack Saja (Disarankan menu utama)";
+                    homeTodayMealBadgeText.text = string.Format("Makan: Snack Saja | Kuota Tanya: {0}/sesi", quota);
                     homeTodayMealBadgeText.color = UIStyleHelper.ColorWarning;
                 }
                 else
                 {
-                    homeTodayMealBadgeText.text = "Makan Hari Ini: Terpenuhi (" + eco.TodayFoodEaten + ")";
+                    homeTodayMealBadgeText.text = string.Format("Makan: {0} | Kuota Tanya: {1}/sesi", eco.TodayFoodEaten, quota);
                     homeTodayMealBadgeText.color = UIStyleHelper.ColorSuccess;
                 }
             }

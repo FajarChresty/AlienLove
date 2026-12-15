@@ -39,17 +39,21 @@ namespace AlienLove.Matchmaking
         [SerializeField] private int currentWeek = 1;
         [SerializeField] private DayCycleState currentState = DayCycleState.MorningAtHome;
         [SerializeField] private bool isDemoCompleted = false;
+        [SerializeField] private int remainingActionSlots = DailyScheduleService.MaxDailyActionSlots;
         private bool isSyncing = false;
 
         public event Action<int, DayCycleState> OnDayCycleChanged;
         public event Action<int> OnDayChanged;
         public event Action<DayCycleState> OnStateChanged;
+        public event Action<int, int> OnActionSlotsChanged;
         public event Action OnDemoCompleted;
 
         public int CurrentDay => currentDay;
         public int CurrentWeek => currentWeek;
         public DayCycleState CurrentState => currentState;
         public bool IsDemoCompleted => isDemoCompleted;
+        public int RemainingActionSlots => remainingActionSlots;
+        public int MaxActionSlots => DailyScheduleService.MaxDailyActionSlots;
 
         private void Awake()
         {
@@ -188,6 +192,7 @@ namespace AlienLove.Matchmaking
 
             currentDay++;
             currentState = DayCycleState.MorningAtHome;
+            remainingActionSlots = DailyScheduleService.MaxDailyActionSlots;
             SyncWithEconomyLocation();
 
             if (GameEconomyManager.HasInstance)
@@ -209,10 +214,39 @@ namespace AlienLove.Matchmaking
             }
 
             message = string.Format("Selamat pagi! Hari ke-{0} dimulai di Apartemen Anda.", currentDay);
+            OnActionSlotsChanged?.Invoke(remainingActionSlots, MaxActionSlots);
             OnDayChanged?.Invoke(currentDay);
             OnStateChanged?.Invoke(currentState);
             OnDayCycleChanged?.Invoke(currentDay, currentState);
             return true;
+        }
+
+        public bool HasActionSlot()
+        {
+            return remainingActionSlots > 0;
+        }
+
+        public bool TryConsumeActionSlot(string activityName, out string error)
+        {
+            if (remainingActionSlots <= 0)
+            {
+                error = string.Format("Slot waktu bebas hari ini sudah habis (0/{0})! Kembalilah ke Apartemen untuk beristirahat sebelum melakukan '{1}'.",
+                    MaxActionSlots, activityName);
+                return false;
+            }
+
+            remainingActionSlots--;
+            error = null;
+            OnActionSlotsChanged?.Invoke(remainingActionSlots, MaxActionSlots);
+            return true;
+        }
+
+        public bool IsLocationAvailable(LocationType location, out string reason)
+        {
+            DayPhase phase = GameEconomyManager.HasInstance
+                ? GameEconomyManager.Instance.CurrentPhase
+                : MapCycleStateToDayPhase(currentState);
+            return DailyScheduleService.IsLocationAvailable(location, currentDay, phase, out reason);
         }
 
         public static DayPhase MapCycleStateToDayPhase(DayCycleState state)
@@ -258,11 +292,17 @@ namespace AlienLove.Matchmaking
                 currentDay = clampedDay;
                 currentWeek = clampedWeek;
                 currentState = targetState;
+                if (dayChanged)
+                {
+                    remainingActionSlots = DailyScheduleService.MaxDailyActionSlots;
+                }
                 if (currentDay == 1 && phase == DayPhase.WorkHours)
                 {
                     isDemoCompleted = false;
+                    remainingActionSlots = DailyScheduleService.MaxDailyActionSlots;
                 }
 
+                if (dayChanged) OnActionSlotsChanged?.Invoke(remainingActionSlots, MaxActionSlots);
                 if (dayChanged) OnDayChanged?.Invoke(currentDay);
                 if (stateChanged) OnStateChanged?.Invoke(currentState);
                 if (dayChanged || stateChanged) OnDayCycleChanged?.Invoke(currentDay, currentState);
@@ -345,25 +385,30 @@ namespace AlienLove.Matchmaking
             currentWeek = 1;
             currentState = DayCycleState.MorningAtHome;
             isDemoCompleted = false;
+            remainingActionSlots = DailyScheduleService.MaxDailyActionSlots;
 
             SyncWithEconomyLocation();
             SyncEconomyDayAndPhase();
 
+            OnActionSlotsChanged?.Invoke(remainingActionSlots, MaxActionSlots);
             OnDayChanged?.Invoke(currentDay);
             OnStateChanged?.Invoke(currentState);
             OnDayCycleChanged?.Invoke(currentDay, currentState);
         }
 
-        public void RestoreCalendarState(int loadedDay, int loadedWeek, DayCycleState loadedState, bool completed)
+        public void RestoreCalendarState(int loadedDay, int loadedWeek, DayCycleState loadedState, bool completed,
+            int loadedActionSlots = DailyScheduleService.MaxDailyActionSlots)
         {
             currentDay = Mathf.Clamp(loadedDay, 1, MaxDemoDays);
             currentWeek = Mathf.Max(1, loadedWeek);
             currentState = loadedState;
             isDemoCompleted = completed;
+            remainingActionSlots = Mathf.Clamp(loadedActionSlots, 0, MaxActionSlots);
 
             SyncWithEconomyLocation();
             SyncEconomyDayAndPhase();
 
+            OnActionSlotsChanged?.Invoke(remainingActionSlots, MaxActionSlots);
             OnDayChanged?.Invoke(currentDay);
             OnStateChanged?.Invoke(currentState);
             OnDayCycleChanged?.Invoke(currentDay, currentState);

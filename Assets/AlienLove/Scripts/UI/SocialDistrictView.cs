@@ -20,6 +20,8 @@ namespace AlienLove.UI
         private GameObject romanceBadgeObj;
         private Text selectedBioText;
         private Text selectedBondText;
+        private Text actionSlotBadgeText;
+        private Image actionSlotBadgeBg;
         private Image bondProgressFill;
         private Text chatStatusBadgeText;
         private Image chatStatusBadgeBg;
@@ -282,6 +284,10 @@ namespace AlienLove.UI
             activityStatusBadgeText = actBadge.GetComponentInChildren<Text>();
             activityStatusBadgeBg = actBadge.GetComponent<Image>();
 
+            var slotBadge = UIStyleHelper.CreateBadge(bondTopRow.transform, "Slot: 2/2", new Color(0.12f, 0.20f, 0.30f), UIStyleHelper.ColorPrimary);
+            actionSlotBadgeText = slotBadge.GetComponentInChildren<Text>();
+            actionSlotBadgeBg = slotBadge.GetComponent<Image>();
+
             // Bond Progress Track
             var trackObj = new GameObject("BondProgressTrack", typeof(RectTransform), typeof(Image));
             trackObj.transform.SetParent(bondCard.transform, false);
@@ -499,8 +505,18 @@ namespace AlienLove.UI
             var def = PersonalCharacterCatalog.GetById(npcId);
             if (def != null && dialogueText != null)
             {
-                dialogueText.color = UIStyleHelper.ColorTextPrimary;
-                dialogueText.text = string.Format("Anda menghampiri {0}. Pilih obrolan gratis atau ajak berkegiatan bersama!", def.displayName);
+                var mgr = SocialInteractionManager.Instance;
+                int day = mgr != null ? mgr.GetCurrentDay() : 1;
+                if (DailyScheduleService.IsNpcAvailableOnDay(npcId, day))
+                {
+                    dialogueText.color = UIStyleHelper.ColorTextPrimary;
+                    dialogueText.text = string.Format("Anda menghampiri {0}. Pilih obrolan gratis atau ajak berkegiatan bersama!", def.displayName);
+                }
+                else
+                {
+                    dialogueText.color = UIStyleHelper.ColorWarning;
+                    dialogueText.text = DailyScheduleService.GetNpcUnavailableReason(npcId, day);
+                }
             }
         }
 
@@ -535,14 +551,21 @@ namespace AlienLove.UI
             if (!isInitialized) return;
 
             var mgr = SocialInteractionManager.Instance;
+            int currentDay = mgr.GetCurrentDay();
+            int remainingSlots = mgr.GetRemainingActionSlots();
+            int maxSlots = mgr.GetMaxActionSlots();
+
             foreach (var kv in npcButtons)
             {
                 bool isSelected = kv.Key == selectedNpcId;
+                bool isNpcHereToday = DailyScheduleService.IsNpcAvailableOnDay(kv.Key, currentDay);
                 var npcDef = PersonalCharacterCatalog.GetById(kv.Key);
                 var img = kv.Value.GetComponent<Image>();
                 if (img != null)
                 {
-                    img.color = isSelected ? UIStyleHelper.ColorCardSelected : new Color(0.11f, 0.15f, 0.23f, 0.98f);
+                    img.color = isSelected
+                        ? UIStyleHelper.ColorCardSelected
+                        : (isNpcHereToday ? new Color(0.11f, 0.15f, 0.23f, 0.98f) : new Color(0.08f, 0.10f, 0.15f, 0.85f));
                 }
 
                 var outline = kv.Value.GetComponent<Outline>();
@@ -555,9 +578,9 @@ namespace AlienLove.UI
                 if (npcAccentBars.TryGetValue(kv.Key, out acc) && acc != null)
                 {
                     bool isRomance = npcDef != null && npcDef.isRomanceInterest;
-                    acc.color = isSelected
-                        ? UIStyleHelper.ColorBorderSelected
-                        : (isRomance ? ColorRomanceAccent : new Color(0.28f, 0.36f, 0.50f));
+                    acc.color = !isNpcHereToday
+                        ? new Color(0.25f, 0.25f, 0.30f)
+                        : (isSelected ? UIStyleHelper.ColorBorderSelected : (isRomance ? ColorRomanceAccent : new Color(0.28f, 0.36f, 0.50f)));
                 }
 
                 var st = mgr.GetState(kv.Key);
@@ -566,16 +589,20 @@ namespace AlienLove.UI
                 Text badge;
                 if (npcBondBadges.TryGetValue(kv.Key, out badge) && badge != null)
                 {
-                    badge.text = string.Format("{0} ({1})", mgr.GetBondRankLabel(kv.Key), pts);
-                    badge.color = pts >= 60 ? ColorRomanceAccent : (pts >= 30 ? UIStyleHelper.ColorPrimary : UIStyleHelper.ColorSuccess);
+                    badge.text = isNpcHereToday
+                        ? string.Format("{0} ({1})", mgr.GetBondRankLabel(kv.Key), pts)
+                        : string.Format("Absen ({0})", pts);
+                    badge.color = !isNpcHereToday
+                        ? UIStyleHelper.ColorTextMuted
+                        : (pts >= 60 ? ColorRomanceAccent : (pts >= 30 ? UIStyleHelper.ColorPrimary : UIStyleHelper.ColorSuccess));
                 }
 
                 Image badgeBg;
                 if (npcBadgeBgs.TryGetValue(kv.Key, out badgeBg) && badgeBg != null)
                 {
-                    badgeBg.color = pts >= 60
-                        ? new Color(0.28f, 0.12f, 0.20f)
-                        : (pts >= 30 ? new Color(0.10f, 0.20f, 0.32f) : new Color(0.08f, 0.16f, 0.14f));
+                    badgeBg.color = !isNpcHereToday
+                        ? new Color(0.14f, 0.15f, 0.18f)
+                        : (pts >= 60 ? new Color(0.28f, 0.12f, 0.20f) : (pts >= 30 ? new Color(0.10f, 0.20f, 0.32f) : new Color(0.08f, 0.16f, 0.14f)));
                 }
             }
 
@@ -598,8 +625,15 @@ namespace AlienLove.UI
                 romanceBadgeObj.SetActive(def.isRomanceInterest);
             if (selectedRaceBadgeText != null)
                 selectedRaceBadgeText.text = def.originId;
+            bool selectedAvailableToday = DailyScheduleService.IsNpcAvailableOnDay(def.characterId, currentDay);
             if (selectedRoleText != null)
-                selectedRoleText.text = def.roleTitle.Replace(" (Potensi Romance)", "");
+            {
+                string scheduleText = DailyScheduleService.GetNpcScheduleSummary(def.characterId);
+                string presenceLabel = selectedAvailableToday ? "Hadir Hari Ini" : "Tidak Hadir Hari Ini";
+                selectedRoleText.text = string.Format("{0}  •  {1} ({2})",
+                    def.roleTitle.Replace(" (Potensi Romance)", ""), presenceLabel, scheduleText);
+                selectedRoleText.color = selectedAvailableToday ? UIStyleHelper.ColorWarning : UIStyleHelper.ColorDanger;
+            }
             if (selectedBioText != null)
                 selectedBioText.text = def.bio;
 
@@ -634,26 +668,47 @@ namespace AlienLove.UI
                 activityStatusBadgeBg.color = didActivityToday ? new Color(0.24f, 0.18f, 0.09f) : new Color(0.09f, 0.22f, 0.16f);
             }
 
+            if (actionSlotBadgeText != null && actionSlotBadgeBg != null)
+            {
+                actionSlotBadgeText.text = string.Format("Slot Waktu: {0}/{1}", remainingSlots, maxSlots);
+                actionSlotBadgeText.color = remainingSlots > 0 ? UIStyleHelper.ColorPrimary : UIStyleHelper.ColorDanger;
+                actionSlotBadgeBg.color = remainingSlots > 0 ? new Color(0.10f, 0.18f, 0.28f) : new Color(0.26f, 0.10f, 0.12f);
+            }
+
             if (dialogueSpeakerText != null)
                 dialogueSpeakerText.text = def.displayName;
 
             if (freeBtnLabel != null)
-                freeBtnLabel.text = talkedToday
-                    ? "Ngobrol Santai\nGratis • Ngobrol Lagi"
-                    : "Ngobrol Santai\nGratis • +3 Kedekatan";
+                freeBtnLabel.text = !selectedAvailableToday
+                    ? "Ngobrol Santai\n(Tidak Hadir Hari Ini)"
+                    : (talkedToday ? "Ngobrol Santai\nGratis • Ngobrol Lagi" : "Ngobrol Santai\nGratis • +3 Kedekatan");
 
             if (simpleBtnLabel != null)
-                simpleBtnLabel.text = didActivityToday
-                    ? string.Format("{0}\nSelesai Hari Ini", def.simpleActivityName)
-                    : string.Format("{0}\n{1} cr • +12 Kedekatan", def.simpleActivityName, def.simpleActivityCost);
+                simpleBtnLabel.text = !selectedAvailableToday
+                    ? string.Format("{0}\n(Tidak Hadir Hari Ini)", def.simpleActivityName)
+                    : (didActivityToday
+                        ? string.Format("{0}\nSelesai Hari Ini", def.simpleActivityName)
+                        : (remainingSlots <= 0
+                            ? string.Format("{0}\nSlot Waktu Habis", def.simpleActivityName)
+                            : string.Format("{0}\n{1} cr • +12 Kedekatan (1 Slot)", def.simpleActivityName, def.simpleActivityCost)));
 
             if (specialBtnLabel != null)
-                specialBtnLabel.text = didActivityToday
-                    ? string.Format("{0}\nSelesai Hari Ini", def.specialActivityName)
-                    : string.Format("{0}\n{1} cr • +25 Kedekatan", def.specialActivityName, def.specialActivityCost);
+                specialBtnLabel.text = !selectedAvailableToday
+                    ? string.Format("{0}\n(Tidak Hadir Hari Ini)", def.specialActivityName)
+                    : (didActivityToday
+                        ? string.Format("{0}\nSelesai Hari Ini", def.specialActivityName)
+                        : (remainingSlots <= 0
+                            ? string.Format("{0}\nSlot Waktu Habis", def.specialActivityName)
+                            : string.Format("{0}\n{1} cr • +25 Kedekatan (1 Slot)", def.specialActivityName, def.specialActivityCost)));
 
-            SetButtonTint(simpleActivityBtn, didActivityToday ? new Color(0.16f, 0.22f, 0.30f) : UIStyleHelper.ColorPrimary);
-            SetButtonTint(specialActivityBtn, didActivityToday ? new Color(0.22f, 0.17f, 0.28f) : ColorSpecialPurple);
+            if (freeChatBtn != null) freeChatBtn.interactable = selectedAvailableToday;
+            bool canDoPaid = selectedAvailableToday && !didActivityToday && remainingSlots > 0;
+            if (simpleActivityBtn != null) simpleActivityBtn.interactable = canDoPaid;
+            if (specialActivityBtn != null) specialActivityBtn.interactable = canDoPaid;
+
+            SetButtonTint(freeChatBtn, selectedAvailableToday ? new Color(0.16f, 0.24f, 0.38f) : new Color(0.12f, 0.14f, 0.18f));
+            SetButtonTint(simpleActivityBtn, canDoPaid ? UIStyleHelper.ColorPrimary : new Color(0.14f, 0.18f, 0.24f));
+            SetButtonTint(specialActivityBtn, canDoPaid ? ColorSpecialPurple : new Color(0.18f, 0.14f, 0.22f));
         }
 
         private static void SetButtonTint(Button btn, Color color)

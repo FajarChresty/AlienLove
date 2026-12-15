@@ -7,11 +7,40 @@ namespace AlienLove.Matchmaking
     {
         private readonly InterviewContent content;
         private readonly Dictionary<string, HashSet<string>> asked = new Dictionary<string, HashSet<string>>();
+        private readonly Dictionary<string, int> sessionQuestionCount = new Dictionary<string, int>();
+        private int maxQuestionsPerSession = -1;
 
-        public InterviewManager(InterviewContent interviewContent)
+        public int MaxQuestionsPerSession => maxQuestionsPerSession;
+
+        public InterviewManager(InterviewContent interviewContent, int maxQuestionsQuota = -1)
         {
             if (interviewContent == null) throw new ArgumentNullException("interviewContent");
             content = interviewContent;
+            maxQuestionsPerSession = maxQuestionsQuota;
+        }
+
+        public void SetMaxQuestionsPerSession(int maxQuestionsQuota)
+        {
+            maxQuestionsPerSession = maxQuestionsQuota;
+        }
+
+        public int GetQuestionsAskedInSession(string sessionId)
+        {
+            if (string.IsNullOrEmpty(sessionId)) return 0;
+            int count;
+            return sessionQuestionCount.TryGetValue(sessionId, out count) ? count : 0;
+        }
+
+        public int GetRemainingQuestionsInSession(string sessionId)
+        {
+            if (maxQuestionsPerSession < 0) return int.MaxValue;
+            return Math.Max(0, maxQuestionsPerSession - GetQuestionsAskedInSession(sessionId));
+        }
+
+        public bool HasRemainingQuestions(string sessionId)
+        {
+            if (maxQuestionsPerSession < 0) return true;
+            return GetQuestionsAskedInSession(sessionId) < maxQuestionsPerSession;
         }
 
         private static string Key(string sessionId, string characterId) { return sessionId + "|" + characterId; }
@@ -37,6 +66,12 @@ namespace AlienLove.Matchmaking
         public bool Ask(string sessionId, string characterId, string topicId, out InterviewResponse response, out string error)
         {
             response = null;
+            if (!HasRemainingQuestions(sessionId))
+            {
+                error = "Kuota pertanyaan wawancara sesi ini telah habis karena batas stamina Anda! Makanlah dengan baik untuk memulihkan fokus.";
+                return false;
+            }
+
             InterviewEntry entry = null;
             var entries = content.GetEntries(characterId);
             for (int i = 0; i < entries.Count; i++)
@@ -44,6 +79,9 @@ namespace AlienLove.Matchmaking
 
             if (entry == null) { error = "Topik tidak ditemukan."; return false; }
             if (!PrerequisiteMet(sessionId, characterId, entry)) { error = "Topik belum tersedia."; return false; }
+
+            int currentCount = GetQuestionsAskedInSession(sessionId);
+            sessionQuestionCount[sessionId] = currentCount + 1;
 
             bool repeat = HasAsked(sessionId, characterId, topicId);
             string text;

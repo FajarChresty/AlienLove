@@ -157,9 +157,10 @@ namespace AlienLove.UI
             }
 
             evaluator = new CompatibilityEvaluator(cfg);
+            int initialQuota = eco != null ? eco.GetInterviewQuestionQuota() : -1;
             controller = new MatchmakingController(
                 repo, db, evaluator, cfg, new SeededRandomSource(seed),
-                new SevereFailureRule(), new InterviewManager(content));
+                new SevereFailureRule(), new InterviewManager(content, initialQuota));
 
             controller.OutcomeResolved += OnOutcomeResolved;
 
@@ -175,11 +176,25 @@ namespace AlienLove.UI
             if (boundEconomy != null)
             {
                 boundEconomy.OnDayOrPhaseChanged -= HandleDayOrPhaseChanged;
+                boundEconomy.OnStaminaChanged -= HandleStaminaChanged;
             }
 
             boundEconomy = eco;
             boundEconomy.OnDayOrPhaseChanged += HandleDayOrPhaseChanged;
+            boundEconomy.OnStaminaChanged += HandleStaminaChanged;
             UpdateFinishWorkButtonState(boundEconomy.CurrentPhase);
+        }
+
+        private void HandleStaminaChanged()
+        {
+            if (controller != null && boundEconomy != null)
+            {
+                controller.SetInterviewQuestionQuota(boundEconomy.GetInterviewQuestionQuota());
+            }
+            if (interviewView != null)
+            {
+                interviewView.RefreshTopics();
+            }
         }
 
         private void OnDestroy()
@@ -187,6 +202,7 @@ namespace AlienLove.UI
             if (boundEconomy != null)
             {
                 boundEconomy.OnDayOrPhaseChanged -= HandleDayOrPhaseChanged;
+                boundEconomy.OnStaminaChanged -= HandleStaminaChanged;
                 boundEconomy = null;
             }
         }
@@ -401,9 +417,12 @@ namespace AlienLove.UI
             string clientId = clientIds[currentClientIndex];
 
             var cfg = configAsset != null ? configAsset.config : MatchmakingConfig.CreateDefault();
+            int quota = GameEconomyManager.HasInstance && GameEconomyManager.Instance != null
+                ? GameEconomyManager.Instance.GetInterviewQuestionQuota()
+                : -1;
             controller = new MatchmakingController(
                 repo, db, evaluator, cfg, new SeededRandomSource(seed + currentClientIndex),
-                new SevereFailureRule(), new InterviewManager(content));
+                new SevereFailureRule(), new InterviewManager(content, quota));
             controller.OutcomeResolved += OnOutcomeResolved;
 
             var op = controller.StartSession(clientId);
@@ -786,8 +805,27 @@ namespace AlienLove.UI
 
             mainHUDView.OnLocationRequested += (loc) =>
             {
-                if (eco != null) eco.SetLocation(loc);
-                else locationNavManager.SwitchLocation(loc);
+                if (eco != null)
+                {
+                    string reason;
+                    if (!DailyScheduleService.IsLocationAvailable(loc, eco.CurrentDay, eco.CurrentPhase, out reason))
+                    {
+                        if (loc == LocationType.Office)
+                        {
+                            eco.SetLocation(LocationType.Office);
+                            SwitchTab(TabState.CompletedCasesLog);
+                            if (sessionStatusText != null) sessionStatusText.text = "Kantor Tutup (Log Kasus)";
+                            return;
+                        }
+                        Debug.LogWarning("[Schedule] " + reason);
+                        return;
+                    }
+                    eco.SetLocation(loc);
+                }
+                else
+                {
+                    locationNavManager.SwitchLocation(loc);
+                }
             };
 
             GameObject popupObj = new GameObject("OutcomePopup", typeof(RectTransform));

@@ -26,6 +26,7 @@ namespace AlienLove.Matchmaking
 
         private readonly Dictionary<string, PersonalRelationshipState> states = new Dictionary<string, PersonalRelationshipState>();
         private GameEconomyManager boundEconomy;
+        private int fallbackRemainingSlots = DailyScheduleService.MaxDailyActionSlots;
 
         public event Action<string, PersonalRelationshipState> OnRelationshipChanged;
 
@@ -92,6 +93,39 @@ namespace AlienLove.Matchmaking
                 kv.Value.talkedToday = false;
                 kv.Value.didActivityToday = false;
             }
+            fallbackRemainingSlots = DailyScheduleService.MaxDailyActionSlots;
+        }
+
+        public int GetCurrentDay()
+        {
+            if (CalendarManager.HasInstance && CalendarManager.Instance != null)
+            {
+                return CalendarManager.Instance.CurrentDay;
+            }
+            if (GameEconomyManager.HasInstance && GameEconomyManager.Instance != null)
+            {
+                return GameEconomyManager.Instance.CurrentDay;
+            }
+            return 1;
+        }
+
+        public bool IsNpcAvailableToday(string characterId)
+        {
+            return DailyScheduleService.IsNpcAvailableOnDay(characterId, GetCurrentDay());
+        }
+
+        public int GetRemainingActionSlots()
+        {
+            if (CalendarManager.HasInstance && CalendarManager.Instance != null)
+            {
+                return CalendarManager.Instance.RemainingActionSlots;
+            }
+            return fallbackRemainingSlots;
+        }
+
+        public int GetMaxActionSlots()
+        {
+            return DailyScheduleService.MaxDailyActionSlots;
         }
 
         public PersonalRelationshipState GetState(string characterId)
@@ -126,6 +160,13 @@ namespace AlienLove.Matchmaking
                 return false;
             }
 
+            int day = GetCurrentDay();
+            if (!DailyScheduleService.IsNpcAvailableOnDay(characterId, day))
+            {
+                dialogueOutput = DailyScheduleService.GetNpcUnavailableReason(characterId, day);
+                return false;
+            }
+
             if (activityType == SocialActivityType.FreeChat)
             {
                 int idx = st.totalInteractions % Mathf.Max(1, def.chatLines.Count);
@@ -146,6 +187,13 @@ namespace AlienLove.Matchmaking
                 return false;
             }
 
+            if (GetRemainingActionSlots() <= 0)
+            {
+                dialogueOutput = string.Format("Slot waktu bebas hari ini sudah habis (0/{0})! Kembalilah ke Apartemen untuk beristirahat.",
+                    GetMaxActionSlots());
+                return false;
+            }
+
             int cost = activityType == SocialActivityType.SimpleSocial ? def.simpleActivityCost : def.specialActivityCost;
             string actName = activityType == SocialActivityType.SimpleSocial ? def.simpleActivityName : def.specialActivityName;
 
@@ -158,6 +206,20 @@ namespace AlienLove.Matchmaking
                     dialogueOutput = ecoFeedback;
                     return false;
                 }
+            }
+
+            if (CalendarManager.HasInstance && CalendarManager.Instance != null)
+            {
+                string slotError;
+                if (!CalendarManager.Instance.TryConsumeActionSlot(actName, out slotError))
+                {
+                    dialogueOutput = slotError;
+                    return false;
+                }
+            }
+            else
+            {
+                fallbackRemainingSlots = Mathf.Max(0, fallbackRemainingSlots - 1);
             }
 
             st.didActivityToday = true;

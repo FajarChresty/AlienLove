@@ -50,6 +50,7 @@ namespace AlienLove.Matchmaking
         public const int TotalDaysInWeek = 7;
         public const int DefaultBaseMatchmakingFee = 15;
         public const int DefaultSevereLawsuitPenalty = 15;
+        public const int MaxConsecutiveStarvedDays = 3;
 
         [Header("State Ekonomi")]
         [SerializeField] private int credits = DefaultStartingCredits;
@@ -58,6 +59,11 @@ namespace AlienLove.Matchmaking
         [SerializeField] private DayPhase currentPhase = DayPhase.WorkHours;
         [SerializeField] private LocationType currentLocation = LocationType.Office;
         [SerializeField] private FoodId todayFoodEaten = FoodId.None;
+
+        [Header("State Stamina & Nutrisi")]
+        [SerializeField] private FoodId activeNutritionFood = FoodId.Standard;
+        [SerializeField] private int consecutiveDaysStarved = 0;
+        [SerializeField] private bool snackBonusUsedToday = false;
 
         [Header("Statistik Minggu Ini")]
         [SerializeField] private int weekStartingCredits = DefaultStartingCredits;
@@ -77,6 +83,8 @@ namespace AlienLove.Matchmaking
         public event Action<int, DayPhase> OnDayOrPhaseChanged;
         public event Action<LocationType> OnLocationChanged;
         public event Action<FoodId, string> OnFoodConsumed;
+        public event Action OnStaminaChanged;
+        public event Action<string> OnStarvationCollapse;
         public event Action<WeeklySummaryReport> OnWeeklyEvaluationTriggered;
         public event Action<string> OnGameOverEviction;
 
@@ -88,6 +96,9 @@ namespace AlienLove.Matchmaking
         public DayPhase CurrentPhase => currentPhase;
         public LocationType CurrentLocation => currentLocation;
         public FoodId TodayFoodEaten => todayFoodEaten;
+        public FoodId ActiveNutritionFood => activeNutritionFood;
+        public int ConsecutiveDaysStarved => consecutiveDaysStarved;
+        public bool SnackBonusUsedToday => snackBonusUsedToday;
         public int WeekStartingCredits => weekStartingCredits;
         public int WeekGrossEarnings => weekGrossEarnings;
         public int WeekFoodExpenses => weekFoodExpenses;
@@ -256,9 +267,14 @@ namespace AlienLove.Matchmaking
             {
                 credits -= def.cost;
                 weekFoodExpenses += def.cost;
-                feedbackMessage = string.Format("Menikmati {0} (-{1} cr). Rasa renyah gurih memulihkan semangat!", def.displayName, def.cost);
+                bool gainedBonus = !snackBonusUsedToday;
+                snackBonusUsedToday = true;
+                feedbackMessage = gainedBonus
+                    ? string.Format("Menikmati {0} (-{1} cr). Stamina bertambah (+1 kuota pertanyaan hari ini)!", def.displayName, def.cost)
+                    : string.Format("Menikmati {0} (-{1} cr). Rasa renyah gurih memulihkan semangat!", def.displayName, def.cost);
                 OnCreditsChanged?.Invoke(credits, -def.cost, "Beli Snack: " + def.displayName);
                 OnFoodConsumed?.Invoke(foodId, feedbackMessage);
+                OnStaminaChanged?.Invoke();
                 return true;
             }
 
@@ -271,10 +287,14 @@ namespace AlienLove.Matchmaking
             credits -= def.cost;
             weekFoodExpenses += def.cost;
             todayFoodEaten = foodId;
+            activeNutritionFood = foodId;
+            consecutiveDaysStarved = 0;
 
-            feedbackMessage = string.Format("Berhasil membeli {0} (-{1} cr). {2}", def.displayName, def.cost, def.effectDescription);
+            feedbackMessage = string.Format("Berhasil membeli {0} (-{1} cr). {2} (Kuota Tanya: {3}/sesi)",
+                def.displayName, def.cost, def.effectDescription, GetInterviewQuestionQuota());
             OnCreditsChanged?.Invoke(credits, -def.cost, "Makan Harian: " + def.displayName);
             OnFoodConsumed?.Invoke(foodId, feedbackMessage);
+            OnStaminaChanged?.Invoke();
             return true;
         }
 
@@ -310,11 +330,31 @@ namespace AlienLove.Matchmaking
             if (todayFoodEaten == FoodId.None)
             {
                 daysStarved++;
-                Debug.LogWarning("[GameEconomy] Pemain tidur tanpa makan di Hari ke-" + currentDay + "!");
+                consecutiveDaysStarved++;
+                activeNutritionFood = FoodId.None;
+                Debug.LogWarning("[GameEconomy] Pemain tidur tanpa makan di Hari ke-" + currentDay + " (Kelaparan beruntun: " + consecutiveDaysStarved + " hari)!");
+
+                if (consecutiveDaysStarved >= MaxConsecutiveStarvedDays)
+                {
+                    snackBonusUsedToday = false;
+                    OnStaminaChanged?.Invoke();
+                    string reason = string.Format(
+                        "Anda kolaps karena kelaparan selama {0} hari berturut-turut! Agensi perjodohan Anda ditutup oleh Otoritas Kesehatan Distrik Nera.",
+                        consecutiveDaysStarved);
+                    OnStarvationCollapse?.Invoke(reason);
+                    TriggerEviction(reason);
+                }
+            }
+            else
+            {
+                consecutiveDaysStarved = 0;
+                activeNutritionFood = todayFoodEaten;
             }
 
             if (currentDay >= TotalDaysInWeek)
             {
+                snackBonusUsedToday = false;
+                OnStaminaChanged?.Invoke();
                 var report = GenerateWeeklyReport();
                 OnWeeklyEvaluationTriggered?.Invoke(report);
                 return;
@@ -324,9 +364,11 @@ namespace AlienLove.Matchmaking
             totalDaysSurvived++;
             currentPhase = DayPhase.WorkHours;
             todayFoodEaten = FoodId.None;
+            snackBonusUsedToday = false;
 
             SyncCalendarFromEconomy();
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
+            OnStaminaChanged?.Invoke();
         }
 
         public WeeklySummaryReport GenerateWeeklyReport()
@@ -366,6 +408,9 @@ namespace AlienLove.Matchmaking
             totalDaysSurvived++;
             currentPhase = DayPhase.WorkHours;
             todayFoodEaten = FoodId.None;
+            activeNutritionFood = FoodId.Standard;
+            consecutiveDaysStarved = 0;
+            snackBonusUsedToday = false;
 
             weekStartingCredits = credits;
             weekGrossEarnings = 0;
@@ -395,6 +440,9 @@ namespace AlienLove.Matchmaking
             currentPhase = DayPhase.WorkHours;
             currentLocation = LocationType.Office;
             todayFoodEaten = FoodId.None;
+            activeNutritionFood = FoodId.Standard;
+            consecutiveDaysStarved = 0;
+            snackBonusUsedToday = false;
 
             weekStartingCredits = DefaultStartingCredits;
             weekGrossEarnings = 0;
@@ -412,6 +460,68 @@ namespace AlienLove.Matchmaking
             OnCreditsChanged?.Invoke(credits, 0, "Mulai Ulang Permainan");
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
             OnLocationChanged?.Invoke(currentLocation);
+            OnStaminaChanged?.Invoke();
+        }
+
+        public int GetInterviewQuestionQuota()
+        {
+            if (consecutiveDaysStarved >= 2)
+            {
+                return 0;
+            }
+
+            int baseQuota;
+            if (consecutiveDaysStarved == 1)
+            {
+                baseQuota = 1;
+            }
+            else
+            {
+                switch (activeNutritionFood)
+                {
+                    case FoodId.Premium:
+                        baseQuota = 4;
+                        break;
+                    case FoodId.Standard:
+                        baseQuota = 3;
+                        break;
+                    case FoodId.Simple:
+                        baseQuota = 2;
+                        break;
+                    default:
+                        baseQuota = 1;
+                        break;
+                }
+            }
+
+            if (snackBonusUsedToday)
+            {
+                baseQuota += 1;
+            }
+
+            return baseQuota;
+        }
+
+        public string GetStaminaStatusLabel()
+        {
+            if (consecutiveDaysStarved >= MaxConsecutiveStarvedDays)
+                return "Kolaps (Kelaparan)";
+            if (consecutiveDaysStarved == 2)
+                return "Kritis (Lapar 2 Hari)";
+            if (consecutiveDaysStarved == 1)
+                return "Lemah (Lapar 1 Hari)";
+
+            switch (activeNutritionFood)
+            {
+                case FoodId.Premium:
+                    return snackBonusUsedToday ? "Optimal+ (Premium & Snack)" : "Optimal (Premium)";
+                case FoodId.Standard:
+                    return snackBonusUsedToday ? "Prima+ (Seimbang & Snack)" : "Prima (Seimbang)";
+                case FoodId.Simple:
+                    return snackBonusUsedToday ? "Cukup+ (Ransum & Snack)" : "Cukup (Ransum)";
+                default:
+                    return snackBonusUsedToday ? "Lemah+ (Snack)" : "Lemah (Butuh Makan)";
+            }
         }
 
         public void SyncFromCalendar(int day, int week, DayPhase phase)
@@ -454,7 +564,8 @@ namespace AlienLove.Matchmaking
 
         public void RestoreEconomyState(int loadedCredits, int day, int week, DayPhase phase, LocationType location,
             FoodId foodEaten, int weekGross, int weekFood, int weekPenalties, int clientsServed, int matchesSuccessful,
-            int starved, int totalEarnings, int totalMatched, int totalSurvived)
+            int starved, int totalEarnings, int totalMatched, int totalSurvived,
+            FoodId loadedActiveNutrition = FoodId.Standard, int loadedConsecutiveStarved = 0, bool loadedSnackBonus = false)
         {
             credits = loadedCredits;
             currentDay = day;
@@ -462,6 +573,9 @@ namespace AlienLove.Matchmaking
             currentPhase = phase;
             currentLocation = location;
             todayFoodEaten = foodEaten;
+            activeNutritionFood = loadedActiveNutrition;
+            consecutiveDaysStarved = loadedConsecutiveStarved;
+            snackBonusUsedToday = loadedSnackBonus;
 
             weekGrossEarnings = weekGross;
             weekFoodExpenses = weekFood;
@@ -478,6 +592,7 @@ namespace AlienLove.Matchmaking
             OnCreditsChanged?.Invoke(credits, 0, "Muat Status Ekonomi");
             OnDayOrPhaseChanged?.Invoke(currentDay, currentPhase);
             OnLocationChanged?.Invoke(currentLocation);
+            OnStaminaChanged?.Invoke();
         }
     }
 }
