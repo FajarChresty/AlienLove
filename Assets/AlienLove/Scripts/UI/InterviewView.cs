@@ -251,7 +251,7 @@ namespace AlienLove.UI
                 var race = avatarService.GetRace(currentClient.originId, currentClient.characterId);
                 Color raceColor = avatarService.GetRaceColor(race);
 
-                clientAvatarImg.sprite = avatarService.GetPortrait(race);
+                clientAvatarImg.sprite = avatarService.GetPortraitForCharacter(currentClient.originId, currentClient.characterId, currentClient.appearance);
                 clientAvatarFrame.color = raceColor;
                 clientSpeakerNameText.text = currentClient.displayName + " (" + avatarService.GetRaceLabel(race) + ")";
             }

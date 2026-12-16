@@ -613,7 +613,7 @@ namespace AlienLove.UI
             if (selectedPortrait != null)
             {
                 var avatar = AlienAvatarService.Instance;
-                selectedPortrait.sprite = avatar.GetPortrait(avatar.GetRace(def.originId, def.characterId));
+                selectedPortrait.sprite = avatar.GetPortraitForCharacter(def.originId, def.characterId, def.appearance);
             }
             if (portraitFrame != null)
             {

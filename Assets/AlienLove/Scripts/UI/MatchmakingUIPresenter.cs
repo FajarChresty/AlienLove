@@ -10,8 +10,9 @@ namespace AlienLove.UI
 {
     public class MatchmakingUIPresenter : MonoBehaviour
     {
-        [Header("Konfigurasi Data Dummy")]
+        [Header("Konfigurasi Data Karakter")]
         public MatchmakingConfigAsset configAsset;
+        public CharacterCatalogAsset characterCatalog;
         public int seed = 1234;
 
         [Header("State Sesi")]
@@ -136,7 +137,17 @@ namespace AlienLove.UI
             completedClientIds.Clear();
             completedCaseRecords.Clear();
             if (completedCasesLogView != null) completedCasesLogView.SetCases(completedCaseRecords);
-            DummyDataFactory.PopulateWithScheduler(repo, db, content, progressionScheduler, seed);
+            CharacterLoadReport loadReport;
+            bool loadedFromAssetOrJson = characterCatalog != null
+                ? CharacterDataLoader.LoadFromCatalogAsset(characterCatalog, repo, db, content, progressionScheduler, out loadReport)
+                : CharacterDataLoader.LoadDefaultDataset(repo, db, content, progressionScheduler, out loadReport);
+
+            if (!loadedFromAssetOrJson)
+            {
+                Debug.LogWarning("[MatchmakingUI] Fallback ke DummyDataFactory karena loader gagal: " +
+                    (loadReport != null ? string.Join("; ", loadReport.errors) : "unknown"));
+                DummyDataFactory.PopulateWithScheduler(repo, db, content, progressionScheduler, seed);
+            }
 
             var eco = GameEconomyManager.Instance;
             if (eco != null)

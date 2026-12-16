@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using AlienLove.Matchmaking;
 
 namespace AlienLove.UI
 {
@@ -26,6 +28,11 @@ namespace AlienLove.UI
         private Sprite redSprite;
         private Sprite greenSprite;
         private Sprite mcSprite;
+
+        private readonly ModularCharacterAssembler modularAssembler = new ModularCharacterAssembler();
+        private readonly Dictionary<string, Sprite> modularPortraitCache = new Dictionary<string, Sprite>();
+
+        public ModularCharacterAssembler ModularAssembler => modularAssembler;
 
         public AlienAvatarService()
         {
@@ -124,9 +131,34 @@ namespace AlienLove.UI
             }
         }
 
-        public Sprite GetPortraitForCharacter(string originId, string characterId)
+        public Sprite GetPortraitForCharacter(string originId, string characterId, ModularAppearanceData appearance = null)
         {
+            if (string.IsNullOrEmpty(characterId))
+            {
+                return GetPortrait(GetRace(originId, characterId));
+            }
+
+            string cacheKey = characterId + "|" + (originId ?? "");
+            Sprite cached;
+            if (modularPortraitCache.TryGetValue(cacheKey, out cached) && cached != null)
+            {
+                return cached;
+            }
+
+            var recipe = modularAssembler.BuildDeterministicRecipe(characterId, originId, appearance);
+            Sprite assembled = modularAssembler.AssemblePortrait(recipe, 128);
+            if (assembled != null)
+            {
+                modularPortraitCache[cacheKey] = assembled;
+                return assembled;
+            }
+
             return GetPortrait(GetRace(originId, characterId));
+        }
+
+        public ModularCharacterRecipe BuildRecipeForCharacter(string originId, string characterId, ModularAppearanceData appearance = null)
+        {
+            return modularAssembler.BuildDeterministicRecipe(characterId, originId, appearance);
         }
 
         public Color GetRaceColor(AlienRaceType race)

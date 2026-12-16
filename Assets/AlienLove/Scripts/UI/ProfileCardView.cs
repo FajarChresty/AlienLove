@@ -356,7 +356,7 @@ namespace AlienLove.UI
 
             var avatarService = AlienAvatarService.Instance;
             var race = avatarService.GetRace(character.originId, character.characterId);
-            portraitImage.sprite = avatarService.GetPortrait(race);
+            portraitImage.sprite = avatarService.GetPortraitForCharacter(character.originId, character.characterId, character.appearance);
             Color raceColor = avatarService.GetRaceColor(race);
             portraitFrame.color = raceColor;
 

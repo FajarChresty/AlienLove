@@ -1,0 +1,3034 @@
+{
+    "datasetVersion":  "1.0",
+    "clients":  [
+                    {
+                        "characterId":  "CLIENT_01",
+                        "displayName":  "Arven",
+                        "originId":  "Ras Biru (Aquaris)",
+                        "age":  22,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             1,
+                                             1,
+                                             1,
+                                             3,
+                                             2,
+                                             1,
+                                             3,
+                                             2,
+                                             2,
+                                             0,
+                                             3,
+                                             2,
+                                             2,
+                                             3,
+                                             1
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   3,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   3,
+                                                   1,
+                                                   2,
+                                                   0,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   0,
+                                                   1,
+                                                   3
+                                               ],
+                        "tags":  [
+                                     "good_cook",
+                                     "workaholic",
+                                     "night_owl",
+                                     "loves_pets",
+                                     "early_bird"
+                                 ],
+                        "greenFlags":  [
+                                           "gamer",
+                                           "traveler"
+                                       ],
+                        "redFlags":  [
+                                         "athletic",
+                                         "wealthy"
+                                     ],
+                        "dealBreakerId":  "loves_pets",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_02",
+                        "displayName":  "Belira",
+                        "originId":  "Ras Merah (Pyros)",
+                        "age":  23,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             0,
+                                             2,
+                                             0,
+                                             1,
+                                             0,
+                                             2,
+                                             0,
+                                             0,
+                                             0,
+                                             3,
+                                             2,
+                                             2,
+                                             0,
+                                             2,
+                                             1
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   1,
+                                                   1,
+                                                   1,
+                                                   1,
+                                                   2,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   0,
+                                                   2,
+                                                   3,
+                                                   0,
+                                                   2,
+                                                   1
+                                               ],
+                        "tags":  [
+                                     "good_cook",
+                                     "talkative",
+                                     "very_loner",
+                                     "bad_words",
+                                     "workaholic"
+                                 ],
+                        "greenFlags":  [
+                                           "talkative",
+                                           "messy"
+                                       ],
+                        "redFlags":  [
+                                         "loves_kids",
+                                         "traveler"
+                                     ],
+                        "dealBreakerId":  "early_bird",
+                        "hasDeceptiveCv":  true,
+                        "displayedCv":  {
+                                            "tags":  [
+                                                         "talkative",
+                                                         "very_loner",
+                                                         "bad_words",
+                                                         "workaholic",
+                                                         "good_cook"
+                                                     ],
+                                            "statedPartnerPreferences":  [
+                                                                             3,
+                                                                             1,
+                                                                             1,
+                                                                             1,
+                                                                             1,
+                                                                             2,
+                                                                             0,
+                                                                             2,
+                                                                             0,
+                                                                             0,
+                                                                             2,
+                                                                             3,
+                                                                             0,
+                                                                             2,
+                                                                             1
+                                                                         ],
+                                            "statedTraits":  [
+                                                                 2,
+                                                                 2,
+                                                                 0,
+                                                                 3,
+                                                                 0,
+                                                                 2,
+                                                                 0,
+                                                                 0,
+                                                                 0,
+                                                                 3,
+                                                                 2,
+                                                                 2,
+                                                                 0,
+                                                                 2,
+                                                                 1
+                                                             ]
+                                        },
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya sangat suka bersosialisasi dan selalu jujur dalam CV.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  false,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  "(Ia mengalihkan pandangan sebentar.)"
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  false,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  "(Jawabannya terdengar terlalu singkat.)"
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_03",
+                        "displayName":  "Caldor",
+                        "originId":  "Ras Hijau (Verdant)",
+                        "age":  24,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             3,
+                                             0,
+                                             0,
+                                             1,
+                                             0,
+                                             1,
+                                             1,
+                                             1,
+                                             1,
+                                             3,
+                                             2,
+                                             3,
+                                             2,
+                                             1,
+                                             0
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   1,
+                                                   2,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   2
+                                               ],
+                        "tags":  [
+                                     "workaholic",
+                                     "religious",
+                                     "loves_pets",
+                                     "very_loner"
+                                 ],
+                        "greenFlags":  [
+                                           "workaholic",
+                                           "early_bird"
+                                       ],
+                        "redFlags":  [
+                                         "gamer",
+                                         "bad_words"
+                                     ],
+                        "dealBreakerId":  "loves_pets",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_04",
+                        "displayName":  "Dessa",
+                        "originId":  "Ras Biru (Aquaris)",
+                        "age":  25,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             3,
+                                             1,
+                                             3,
+                                             2,
+                                             3,
+                                             3,
+                                             0,
+                                             0,
+                                             3,
+                                             3,
+                                             3,
+                                             2,
+                                             0,
+                                             3,
+                                             2
+                                         ],
+                        "partnerPreferences":  [
+                                                   2,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   3,
+                                                   1,
+                                                   0,
+                                                   0,
+                                                   0,
+                                                   1,
+                                                   0,
+                                                   2,
+                                                   3,
+                                                   3
+                                               ],
+                        "tags":  [
+                                     "artistic",
+                                     "night_owl",
+                                     "very_loner"
+                                 ],
+                        "greenFlags":  [
+                                           "very_loner",
+                                           "early_bird"
+                                       ],
+                        "redFlags":  [
+                                         "traveler",
+                                         "artistic"
+                                     ],
+                        "dealBreakerId":  "loves_kids",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_05",
+                        "displayName":  "Elvano",
+                        "originId":  "Ras Merah (Pyros)",
+                        "age":  26,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             1,
+                                             1,
+                                             1,
+                                             3,
+                                             2,
+                                             3,
+                                             1,
+                                             1,
+                                             3,
+                                             3,
+                                             3,
+                                             2,
+                                             3,
+                                             2,
+                                             2
+                                         ],
+                        "partnerPreferences":  [
+                                                   0,
+                                                   0,
+                                                   1,
+                                                   1,
+                                                   3,
+                                                   3,
+                                                   0,
+                                                   2,
+                                                   2,
+                                                   3,
+                                                   3,
+                                                   2,
+                                                   2,
+                                                   1,
+                                                   1
+                                               ],
+                        "tags":  [
+                                     "talkative",
+                                     "religious",
+                                     "smokes"
+                                 ],
+                        "greenFlags":  [
+                                           "religious",
+                                           "loves_pets"
+                                       ],
+                        "redFlags":  [
+                                         "artistic",
+                                         "smokes"
+                                     ],
+                        "dealBreakerId":  "talkative",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_06",
+                        "displayName":  "Fenna",
+                        "originId":  "Ras Hijau (Verdant)",
+                        "age":  37,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             2,
+                                             0,
+                                             1,
+                                             3,
+                                             0,
+                                             3,
+                                             2,
+                                             2,
+                                             1,
+                                             2,
+                                             3,
+                                             3,
+                                             0,
+                                             0,
+                                             3
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   1,
+                                                   1,
+                                                   0,
+                                                   1,
+                                                   3,
+                                                   2,
+                                                   2,
+                                                   1,
+                                                   1,
+                                                   2
+                                               ],
+                        "tags":  [
+                                     "loves_pets",
+                                     "messy",
+                                     "talkative",
+                                     "gamer",
+                                     "wealthy"
+                                 ],
+                        "greenFlags":  [
+
+                                       ],
+                        "redFlags":  [
+
+                                     ],
+                        "dealBreakerId":  "smokes",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_07",
+                        "displayName":  "Garet",
+                        "originId":  "Ras Biru (Aquaris)",
+                        "age":  38,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             3,
+                                             1,
+                                             3,
+                                             3,
+                                             1,
+                                             3,
+                                             2,
+                                             3,
+                                             2,
+                                             0,
+                                             0,
+                                             3,
+                                             1,
+                                             1,
+                                             0
+                                         ],
+                        "partnerPreferences":  [
+                                                   1,
+                                                   1,
+                                                   0,
+                                                   1,
+                                                   2,
+                                                   0,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   1,
+                                                   0,
+                                                   3,
+                                                   1,
+                                                   0
+                                               ],
+                        "tags":  [
+                                     "workaholic",
+                                     "artistic",
+                                     "early_bird",
+                                     "good_cook",
+                                     "loves_kids"
+                                 ],
+                        "greenFlags":  [
+                                           "religious",
+                                           "traveler"
+                                       ],
+                        "redFlags":  [
+                                         "athletic",
+                                         "messy"
+                                     ],
+                        "dealBreakerId":  "wealthy",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_08",
+                        "displayName":  "Hilya",
+                        "originId":  "Ras Merah (Pyros)",
+                        "age":  39,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             0,
+                                             3,
+                                             1,
+                                             1,
+                                             3,
+                                             2,
+                                             3,
+                                             3,
+                                             1,
+                                             0,
+                                             3,
+                                             1,
+                                             0,
+                                             1,
+                                             3
+                                         ],
+                        "partnerPreferences":  [
+                                                   0,
+                                                   0,
+                                                   2,
+                                                   1,
+                                                   0,
+                                                   0,
+                                                   2,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   0,
+                                                   0
+                                               ],
+                        "tags":  [
+                                     "bad_words",
+                                     "messy",
+                                     "loves_kids",
+                                     "gamer",
+                                     "athletic"
+                                 ],
+                        "greenFlags":  [
+                                           "smokes",
+                                           "night_owl"
+                                       ],
+                        "redFlags":  [
+                                         "very_loner",
+                                         "wealthy"
+                                     ],
+                        "dealBreakerId":  "gamer",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_09",
+                        "displayName":  "Iravan",
+                        "originId":  "Ras Hijau (Verdant)",
+                        "age":  40,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             2,
+                                             2,
+                                             1,
+                                             2,
+                                             3,
+                                             0,
+                                             0,
+                                             0,
+                                             3,
+                                             3,
+                                             0,
+                                             3,
+                                             2,
+                                             3,
+                                             1
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   2,
+                                                   0,
+                                                   3,
+                                                   1,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   0,
+                                                   0,
+                                                   1,
+                                                   1,
+                                                   3,
+                                                   0,
+                                                   2
+                                               ],
+                        "tags":  [
+                                     "smokes",
+                                     "bad_words",
+                                     "lives_alone"
+                                 ],
+                        "greenFlags":  [
+                                           "artistic",
+                                           "smokes"
+                                       ],
+                        "redFlags":  [
+                                         "religious",
+                                         "workaholic"
+                                     ],
+                        "dealBreakerId":  "athletic",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_10",
+                        "displayName":  "Jessara",
+                        "originId":  "Ras Biru (Aquaris)",
+                        "age":  52,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             0,
+                                             1,
+                                             1,
+                                             0,
+                                             3,
+                                             0,
+                                             0,
+                                             0,
+                                             0,
+                                             1,
+                                             2,
+                                             0,
+                                             2,
+                                             3,
+                                             3
+                                         ],
+                        "partnerPreferences":  [
+                                                   0,
+                                                   1,
+                                                   3,
+                                                   3,
+                                                   2,
+                                                   2,
+                                                   1,
+                                                   3,
+                                                   3,
+                                                   0,
+                                                   0,
+                                                   3,
+                                                   0,
+                                                   1,
+                                                   0
+                                               ],
+                        "tags":  [
+                                     "good_cook",
+                                     "workaholic",
+                                     "wealthy",
+                                     "talkative"
+                                 ],
+                        "greenFlags":  [
+                                           "athletic",
+                                           "night_owl"
+                                       ],
+                        "redFlags":  [
+                                         "very_loner",
+                                         "loves_kids"
+                                     ],
+                        "dealBreakerId":  "talkative",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_11",
+                        "displayName":  "Kaelo",
+                        "originId":  "Ras Merah (Pyros)",
+                        "age":  24,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             1,
+                                             2,
+                                             1,
+                                             3,
+                                             3,
+                                             1,
+                                             0,
+                                             2,
+                                             0,
+                                             1,
+                                             1,
+                                             1,
+                                             0,
+                                             3,
+                                             2
+                                         ],
+                        "partnerPreferences":  [
+                                                   3,
+                                                   0,
+                                                   2,
+                                                   3,
+                                                   0,
+                                                   0,
+                                                   3,
+                                                   0,
+                                                   3,
+                                                   2,
+                                                   1,
+                                                   2,
+                                                   1,
+                                                   3,
+                                                   2
+                                               ],
+                        "tags":  [
+                                     "traveler",
+                                     "gamer",
+                                     "smokes",
+                                     "bad_words"
+                                 ],
+                        "greenFlags":  [
+                                           "good_cook",
+                                           "artistic"
+                                       ],
+                        "redFlags":  [
+                                         "night_owl",
+                                         "very_loner"
+                                     ],
+                        "dealBreakerId":  "athletic",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    },
+                    {
+                        "characterId":  "CLIENT_12",
+                        "displayName":  "Lunari",
+                        "originId":  "Ras Hijau (Verdant)",
+                        "age":  25,
+                        "unlockDay":  0,
+                        "actualTraits":  [
+                                             2,
+                                             0,
+                                             2,
+                                             2,
+                                             1,
+                                             2,
+                                             2,
+                                             0,
+                                             3,
+                                             1,
+                                             2,
+                                             2,
+                                             3,
+                                             3,
+                                             0
+                                         ],
+                        "partnerPreferences":  [
+                                                   0,
+                                                   0,
+                                                   0,
+                                                   2,
+                                                   3,
+                                                   0,
+                                                   3,
+                                                   1,
+                                                   3,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   2,
+                                                   0,
+                                                   3
+                                               ],
+                        "tags":  [
+                                     "traveler",
+                                     "wealthy",
+                                     "workaholic",
+                                     "bad_words"
+                                 ],
+                        "greenFlags":  [
+                                           "wealthy",
+                                           "night_owl"
+                                       ],
+                        "redFlags":  [
+                                         "lives_alone",
+                                         "gamer"
+                                     ],
+                        "dealBreakerId":  "talkative",
+                        "hasDeceptiveCv":  false,
+                        "displayedCv":  null,
+                        "interviews":  [
+                                           {
+                                               "question":  "Ceritakan sedikit tentang diri Anda.",
+                                               "answer":  "Saya tipe yang apa adanya sesuai dengan profil saya.",
+                                               "repeatAnswer":  "Seperti yang tadi saya bilang.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "intro",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Seperti apa pasangan yang Anda cari?",
+                                               "answer":  "Saya mencari pasangan yang bisa saling memahami ritme hidup saya.",
+                                               "repeatAnswer":  "Saya sudah menjawab itu tadi, ya.",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "partner",
+                                               "prerequisiteTopicId":  "intro",
+                                               "clue":  ""
+                                           },
+                                           {
+                                               "question":  "Apa kebiasaan Anda sehari-hari?",
+                                               "answer":  "Biasa saja, tidak ada yang spesial.",
+                                               "repeatAnswer":  "",
+                                               "internalStatementMatchesFact":  true,
+                                               "topicId":  "habit",
+                                               "prerequisiteTopicId":  "",
+                                               "clue":  ""
+                                           }
+                                       ]
+                    }
+                ],
+    "candidates":  [
+                       {
+                           "characterId":  "CAND_01",
+                           "displayName":  "Mavro",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  22,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                3,
+                                                0,
+                                                3,
+                                                3,
+                                                1,
+                                                3,
+                                                3,
+                                                1,
+                                                0,
+                                                0,
+                                                3,
+                                                1,
+                                                0,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      0,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      2,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "lives_alone",
+                                        "smokes",
+                                        "wealthy"
+                                    ],
+                           "greenFlags":  [
+                                              "loves_pets",
+                                              "wealthy"
+                                          ],
+                           "redFlags":  [
+                                            "talkative",
+                                            "night_owl"
+                                        ],
+                           "dealBreakerId":  "loves_kids",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_02",
+                           "displayName":  "Nessia",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  23,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                3,
+                                                2,
+                                                3,
+                                                2,
+                                                3,
+                                                2,
+                                                3,
+                                                0,
+                                                0,
+                                                2,
+                                                1,
+                                                2,
+                                                1,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "very_loner",
+                                        "workaholic",
+                                        "smokes",
+                                        "loves_pets",
+                                        "night_owl"
+                                    ],
+                           "greenFlags":  [
+                                              "wealthy",
+                                              "messy"
+                                          ],
+                           "redFlags":  [
+                                            "very_loner",
+                                            "loves_kids"
+                                        ],
+                           "dealBreakerId":  "smokes",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_03",
+                           "displayName":  "Orvik",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  24,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                2,
+                                                1,
+                                                1,
+                                                0,
+                                                2,
+                                                2,
+                                                1,
+                                                3,
+                                                1,
+                                                2,
+                                                1,
+                                                0,
+                                                3,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      3,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "loves_pets",
+                                        "very_loner",
+                                        "religious"
+                                    ],
+                           "greenFlags":  [
+                                              "smokes",
+                                              "good_cook"
+                                          ],
+                           "redFlags":  [
+                                            "workaholic",
+                                            "messy"
+                                        ],
+                           "dealBreakerId":  "traveler",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_04",
+                           "displayName":  "Pelara",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  25,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                1,
+                                                1,
+                                                0,
+                                                3,
+                                                3,
+                                                1,
+                                                0,
+                                                2,
+                                                1,
+                                                2,
+                                                1,
+                                                2,
+                                                2,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      3,
+                                                      3,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      2,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "gamer",
+                                        "talkative",
+                                        "wealthy",
+                                        "workaholic"
+                                    ],
+                           "greenFlags":  [
+                                              "smokes",
+                                              "talkative"
+                                          ],
+                           "redFlags":  [
+                                            "religious",
+                                            "messy"
+                                        ],
+                           "dealBreakerId":  "loves_pets",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_05",
+                           "displayName":  "Quenta",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  26,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                0,
+                                                1,
+                                                3,
+                                                2,
+                                                2,
+                                                2,
+                                                1,
+                                                0,
+                                                2,
+                                                1,
+                                                1,
+                                                3,
+                                                3,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "gamer",
+                                        "wealthy",
+                                        "messy",
+                                        "night_owl",
+                                        "lives_alone"
+                                    ],
+                           "greenFlags":  [
+                                              "lives_alone",
+                                              "traveler"
+                                          ],
+                           "redFlags":  [
+                                            "very_loner",
+                                            "loves_kids"
+                                        ],
+                           "dealBreakerId":  "night_owl",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_06",
+                           "displayName":  "Rishan",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  37,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                0,
+                                                1,
+                                                1,
+                                                0,
+                                                3,
+                                                2,
+                                                1,
+                                                1,
+                                                2,
+                                                1,
+                                                1,
+                                                2,
+                                                0,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      2,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "lives_alone",
+                                        "traveler",
+                                        "athletic",
+                                        "artistic"
+                                    ],
+                           "greenFlags":  [
+                                              "religious",
+                                              "loves_pets"
+                                          ],
+                           "redFlags":  [
+                                            "messy",
+                                            "wealthy"
+                                        ],
+                           "dealBreakerId":  "gamer",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_07",
+                           "displayName":  "Sorel",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  38,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                3,
+                                                1,
+                                                3,
+                                                2,
+                                                0,
+                                                3,
+                                                2,
+                                                3,
+                                                1,
+                                                1,
+                                                3,
+                                                2,
+                                                1,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "smokes",
+                                        "bad_words",
+                                        "loves_kids",
+                                        "lives_alone"
+                                    ],
+                           "greenFlags":  [
+                                              "early_bird",
+                                              "lives_alone"
+                                          ],
+                           "redFlags":  [
+                                            "wealthy",
+                                            "good_cook"
+                                        ],
+                           "dealBreakerId":  "messy",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_08",
+                           "displayName":  "Tavina",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  39,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                0,
+                                                0,
+                                                0,
+                                                3,
+                                                0,
+                                                0,
+                                                3,
+                                                3,
+                                                3,
+                                                2,
+                                                3,
+                                                2,
+                                                0,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "early_bird",
+                                        "bad_words",
+                                        "loves_pets",
+                                        "talkative",
+                                        "good_cook"
+                                    ],
+                           "greenFlags":  [
+                                              "religious",
+                                              "artistic"
+                                          ],
+                           "redFlags":  [
+                                            "good_cook",
+                                            "bad_words"
+                                        ],
+                           "dealBreakerId":  "very_loner",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_09",
+                           "displayName":  "Ulrek",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  40,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                2,
+                                                2,
+                                                2,
+                                                0,
+                                                0,
+                                                2,
+                                                3,
+                                                1,
+                                                3,
+                                                0,
+                                                3,
+                                                3,
+                                                2,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "messy",
+                                        "wealthy",
+                                        "lives_alone",
+                                        "night_owl",
+                                        "religious"
+                                    ],
+                           "greenFlags":  [
+                                              "good_cook",
+                                              "bad_words"
+                                          ],
+                           "redFlags":  [
+                                            "smokes",
+                                            "loves_pets"
+                                        ],
+                           "dealBreakerId":  "athletic",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_10",
+                           "displayName":  "Vessa",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  52,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                2,
+                                                0,
+                                                2,
+                                                2,
+                                                0,
+                                                3,
+                                                2,
+                                                1,
+                                                0,
+                                                2,
+                                                3,
+                                                0,
+                                                1,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "workaholic",
+                                        "early_bird",
+                                        "night_owl"
+                                    ],
+                           "greenFlags":  [
+                                              "lives_alone",
+                                              "loves_pets"
+                                          ],
+                           "redFlags":  [
+                                            "loves_kids",
+                                            "athletic"
+                                        ],
+                           "dealBreakerId":  "wealthy",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_11",
+                           "displayName":  "Wendar",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  24,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                1,
+                                                0,
+                                                1,
+                                                2,
+                                                0,
+                                                2,
+                                                1,
+                                                0,
+                                                2,
+                                                2,
+                                                0,
+                                                0,
+                                                3,
+                                                0
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      1,
+                                                      0,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      0,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      0,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "traveler",
+                                        "loves_pets",
+                                        "workaholic"
+                                    ],
+                           "greenFlags":  [
+                                              "talkative",
+                                              "loves_pets"
+                                          ],
+                           "redFlags":  [
+                                            "athletic",
+                                            "good_cook"
+                                        ],
+                           "dealBreakerId":  "smokes",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_12",
+                           "displayName":  "Xilan",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  25,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                1,
+                                                1,
+                                                3,
+                                                3,
+                                                1,
+                                                0,
+                                                1,
+                                                2,
+                                                0,
+                                                2,
+                                                0,
+                                                0,
+                                                0,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      3,
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      2,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "workaholic",
+                                        "artistic",
+                                        "very_loner"
+                                    ],
+                           "greenFlags":  [
+                                              "very_loner",
+                                              "religious"
+                                          ],
+                           "redFlags":  [
+                                            "lives_alone",
+                                            "athletic"
+                                        ],
+                           "dealBreakerId":  "artistic",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_13",
+                           "displayName":  "Yorva",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  26,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                3,
+                                                2,
+                                                0,
+                                                0,
+                                                1,
+                                                2,
+                                                2,
+                                                2,
+                                                1,
+                                                3,
+                                                3,
+                                                0,
+                                                0,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "gamer",
+                                        "night_owl",
+                                        "smokes"
+                                    ],
+                           "greenFlags":  [
+                                              "workaholic",
+                                              "bad_words"
+                                          ],
+                           "redFlags":  [
+                                            "early_bird",
+                                            "gamer"
+                                        ],
+                           "dealBreakerId":  "loves_pets",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_14",
+                           "displayName":  "Zenia",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  27,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                1,
+                                                0,
+                                                1,
+                                                3,
+                                                0,
+                                                1,
+                                                3,
+                                                2,
+                                                0,
+                                                2,
+                                                3,
+                                                0,
+                                                3,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "very_loner",
+                                        "talkative",
+                                        "early_bird"
+                                    ],
+                           "greenFlags":  [
+                                              "wealthy",
+                                              "loves_pets"
+                                          ],
+                           "redFlags":  [
+                                            "talkative",
+                                            "athletic"
+                                        ],
+                           "dealBreakerId":  "night_owl",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_15",
+                           "displayName":  "Aldric",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  28,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                1,
+                                                1,
+                                                2,
+                                                3,
+                                                1,
+                                                0,
+                                                2,
+                                                1,
+                                                3,
+                                                0,
+                                                3,
+                                                2,
+                                                2,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "night_owl",
+                                        "loves_kids",
+                                        "very_loner",
+                                        "good_cook",
+                                        "early_bird"
+                                    ],
+                           "greenFlags":  [
+                                              "loves_pets",
+                                              "smokes"
+                                          ],
+                           "redFlags":  [
+                                            "workaholic",
+                                            "messy"
+                                        ],
+                           "dealBreakerId":  "artistic",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_16",
+                           "displayName":  "Brinna",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  47,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                3,
+                                                0,
+                                                2,
+                                                2,
+                                                0,
+                                                0,
+                                                1,
+                                                3,
+                                                2,
+                                                0,
+                                                0,
+                                                1,
+                                                3,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "athletic",
+                                        "night_owl",
+                                        "bad_words",
+                                        "traveler"
+                                    ],
+                           "greenFlags":  [
+                                              "very_loner",
+                                              "messy"
+                                          ],
+                           "redFlags":  [
+                                            "smokes",
+                                            "good_cook"
+                                        ],
+                           "dealBreakerId":  "religious",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_17",
+                           "displayName":  "Corvin",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  32,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                3,
+                                                0,
+                                                0,
+                                                1,
+                                                0,
+                                                3,
+                                                0,
+                                                2,
+                                                3,
+                                                1,
+                                                0,
+                                                1,
+                                                2,
+                                                0
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      0,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "lives_alone",
+                                        "gamer",
+                                        "good_cook"
+                                    ],
+                           "greenFlags":  [
+                                              "lives_alone",
+                                              "wealthy"
+                                          ],
+                           "redFlags":  [
+                                            "messy",
+                                            "workaholic"
+                                        ],
+                           "dealBreakerId":  "night_owl",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_18",
+                           "displayName":  "Dalia",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  33,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                0,
+                                                1,
+                                                0,
+                                                0,
+                                                0,
+                                                1,
+                                                1,
+                                                2,
+                                                1,
+                                                0,
+                                                2,
+                                                1,
+                                                0,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      0,
+                                                      2,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      0,
+                                                      1,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "early_bird",
+                                        "night_owl",
+                                        "lives_alone",
+                                        "traveler",
+                                        "very_loner"
+                                    ],
+                           "greenFlags":  [
+                                              "smokes",
+                                              "workaholic"
+                                          ],
+                           "redFlags":  [
+                                            "artistic",
+                                            "lives_alone"
+                                        ],
+                           "dealBreakerId":  "loves_kids",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_19",
+                           "displayName":  "Eryndor",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  34,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                2,
+                                                2,
+                                                1,
+                                                1,
+                                                0,
+                                                3,
+                                                1,
+                                                2,
+                                                2,
+                                                2,
+                                                1,
+                                                1,
+                                                1,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "messy",
+                                        "athletic",
+                                        "bad_words",
+                                        "talkative",
+                                        "smokes"
+                                    ],
+                           "greenFlags":  [
+                                              "athletic",
+                                              "artistic"
+                                          ],
+                           "redFlags":  [
+                                            "smokes",
+                                            "gamer"
+                                        ],
+                           "dealBreakerId":  "night_owl",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_20",
+                           "displayName":  "Fyora",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  54,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                3,
+                                                1,
+                                                3,
+                                                3,
+                                                1,
+                                                1,
+                                                1,
+                                                1,
+                                                3,
+                                                2,
+                                                2,
+                                                1,
+                                                0,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      1,
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "night_owl",
+                                        "artistic",
+                                        "workaholic",
+                                        "wealthy",
+                                        "lives_alone"
+                                    ],
+                           "greenFlags":  [
+                                              "artistic",
+                                              "workaholic"
+                                          ],
+                           "redFlags":  [
+                                            "athletic",
+                                            "smokes"
+                                        ],
+                           "dealBreakerId":  "gamer",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_21",
+                           "displayName":  "Gorvath",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  26,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                2,
+                                                2,
+                                                3,
+                                                0,
+                                                0,
+                                                1,
+                                                1,
+                                                1,
+                                                2,
+                                                3,
+                                                1,
+                                                2,
+                                                2,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      3,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "wealthy",
+                                        "messy",
+                                        "talkative",
+                                        "athletic",
+                                        "bad_words"
+                                    ],
+                           "greenFlags":  [
+                                              "good_cook",
+                                              "religious"
+                                          ],
+                           "redFlags":  [
+                                            "early_bird",
+                                            "talkative"
+                                        ],
+                           "dealBreakerId":  "bad_words",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_22",
+                           "displayName":  "Halyn",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  27,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                3,
+                                                0,
+                                                2,
+                                                1,
+                                                0,
+                                                1,
+                                                1,
+                                                0,
+                                                0,
+                                                1,
+                                                0,
+                                                3,
+                                                1,
+                                                3
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      3,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "night_owl",
+                                        "messy",
+                                        "athletic",
+                                        "artistic"
+                                    ],
+                           "greenFlags":  [
+                                              "loves_pets",
+                                              "smokes"
+                                          ],
+                           "redFlags":  [
+                                            "lives_alone",
+                                            "workaholic"
+                                        ],
+                           "dealBreakerId":  "bad_words",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_23",
+                           "displayName":  "Ishara",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  28,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                3,
+                                                0,
+                                                1,
+                                                2,
+                                                0,
+                                                0,
+                                                2,
+                                                2,
+                                                2,
+                                                1,
+                                                3,
+                                                2,
+                                                1,
+                                                2,
+                                                0
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "smokes",
+                                        "good_cook",
+                                        "bad_words"
+                                    ],
+                           "greenFlags":  [
+                                              "messy",
+                                              "traveler"
+                                          ],
+                           "redFlags":  [
+                                            "athletic",
+                                            "loves_pets"
+                                        ],
+                           "dealBreakerId":  "smokes",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_24",
+                           "displayName":  "Jarek",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  29,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                0,
+                                                0,
+                                                0,
+                                                0,
+                                                0,
+                                                2,
+                                                1,
+                                                3,
+                                                2,
+                                                3,
+                                                2,
+                                                2,
+                                                0,
+                                                0
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      0,
+                                                      3,
+                                                      2,
+                                                      1,
+                                                      3,
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      0,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "good_cook",
+                                        "wealthy",
+                                        "very_loner",
+                                        "gamer",
+                                        "traveler"
+                                    ],
+                           "greenFlags":  [
+                                              "loves_kids",
+                                              "lives_alone"
+                                          ],
+                           "redFlags":  [
+                                            "traveler",
+                                            "bad_words"
+                                        ],
+                           "dealBreakerId":  "loves_pets",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_25",
+                           "displayName":  "Krynn",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  22,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                1,
+                                                0,
+                                                1,
+                                                2,
+                                                0,
+                                                2,
+                                                2,
+                                                1,
+                                                1,
+                                                0,
+                                                2,
+                                                1,
+                                                3,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      3,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      1,
+                                                      3,
+                                                      3
+                                                  ],
+                           "tags":  [
+                                        "workaholic",
+                                        "loves_pets",
+                                        "wealthy",
+                                        "bad_words",
+                                        "lives_alone"
+                                    ],
+                           "greenFlags":  [
+                                              "lives_alone",
+                                              "wealthy"
+                                          ],
+                           "redFlags":  [
+                                            "night_owl",
+                                            "workaholic"
+                                        ],
+                           "dealBreakerId":  "very_loner",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_26",
+                           "displayName":  "Liora",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  41,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                2,
+                                                1,
+                                                1,
+                                                3,
+                                                1,
+                                                2,
+                                                1,
+                                                3,
+                                                2,
+                                                2,
+                                                1,
+                                                2,
+                                                1,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      1,
+                                                      1
+                                                  ],
+                           "tags":  [
+                                        "early_bird",
+                                        "loves_pets",
+                                        "night_owl"
+                                    ],
+                           "greenFlags":  [
+                                              "talkative",
+                                              "night_owl"
+                                          ],
+                           "redFlags":  [
+                                            "bad_words",
+                                            "traveler"
+                                        ],
+                           "dealBreakerId":  "loves_kids",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_27",
+                           "displayName":  "Mirel",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  42,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                1,
+                                                1,
+                                                3,
+                                                3,
+                                                1,
+                                                2,
+                                                3,
+                                                3,
+                                                0,
+                                                0,
+                                                1,
+                                                2,
+                                                3,
+                                                1,
+                                                1
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      3,
+                                                      1,
+                                                      3,
+                                                      2,
+                                                      3,
+                                                      1,
+                                                      1,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "traveler",
+                                        "wealthy",
+                                        "artistic"
+                                    ],
+                           "greenFlags":  [
+                                              "gamer",
+                                              "religious"
+                                          ],
+                           "redFlags":  [
+                                            "night_owl",
+                                            "messy"
+                                        ],
+                           "dealBreakerId":  "workaholic",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_28",
+                           "displayName":  "Norvath",
+                           "originId":  "Ras Biru (Aquaris)",
+                           "age":  43,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                0,
+                                                1,
+                                                2,
+                                                3,
+                                                0,
+                                                1,
+                                                2,
+                                                2,
+                                                0,
+                                                3,
+                                                2,
+                                                1,
+                                                0,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      3,
+                                                      3,
+                                                      0,
+                                                      2,
+                                                      3,
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      0,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "very_loner",
+                                        "lives_alone",
+                                        "night_owl"
+                                    ],
+                           "greenFlags":  [
+                                              "athletic",
+                                              "good_cook"
+                                          ],
+                           "redFlags":  [
+                                            "very_loner",
+                                            "early_bird"
+                                        ],
+                           "dealBreakerId":  "messy",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_29",
+                           "displayName":  "Ondra",
+                           "originId":  "Ras Merah (Pyros)",
+                           "age":  44,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                0,
+                                                3,
+                                                3,
+                                                0,
+                                                3,
+                                                1,
+                                                3,
+                                                3,
+                                                1,
+                                                3,
+                                                3,
+                                                2,
+                                                1,
+                                                2,
+                                                2
+                                            ],
+                           "partnerPreferences":  [
+                                                      2,
+                                                      0,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      1,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      2,
+                                                      0,
+                                                      3,
+                                                      0,
+                                                      1,
+                                                      0
+                                                  ],
+                           "tags":  [
+                                        "religious",
+                                        "smokes",
+                                        "early_bird",
+                                        "athletic",
+                                        "bad_words"
+                                    ],
+                           "greenFlags":  [
+                                              "very_loner",
+                                              "gamer"
+                                          ],
+                           "redFlags":  [
+                                            "wealthy",
+                                            "night_owl"
+                                        ],
+                           "dealBreakerId":  "bad_words",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       },
+                       {
+                           "characterId":  "CAND_30",
+                           "displayName":  "Pyral",
+                           "originId":  "Ras Hijau (Verdant)",
+                           "age":  56,
+                           "unlockDay":  0,
+                           "actualTraits":  [
+                                                2,
+                                                0,
+                                                0,
+                                                2,
+                                                3,
+                                                1,
+                                                3,
+                                                3,
+                                                3,
+                                                2,
+                                                2,
+                                                2,
+                                                1,
+                                                3,
+                                                0
+                                            ],
+                           "partnerPreferences":  [
+                                                      1,
+                                                      2,
+                                                      2,
+                                                      3,
+                                                      2,
+                                                      0,
+                                                      1,
+                                                      1,
+                                                      0,
+                                                      2,
+                                                      1,
+                                                      2,
+                                                      1,
+                                                      0,
+                                                      2
+                                                  ],
+                           "tags":  [
+                                        "good_cook",
+                                        "messy",
+                                        "very_loner"
+                                    ],
+                           "greenFlags":  [
+                                              "night_owl",
+                                              "loves_pets"
+                                          ],
+                           "redFlags":  [
+                                            "bad_words",
+                                            "religious"
+                                        ],
+                           "dealBreakerId":  "smokes",
+                           "hasDeceptiveCv":  false,
+                           "displayedCv":  null,
+                           "interviews":  [
+
+                                          ]
+                       }
+                   ],
+    "personalCharacters":  [
+                               {
+                                   "characterId":  "NPC_LYRA",
+                                   "displayName":  "Lyra Vance",
+                                   "roleTitle":  "Barista Kafe Stasiun (Potensi Romance)",
+                                   "originId":  "Ras Biru (Aquaris)",
+                                   "isRomanceInterest":  true,
+                                   "bio":  "Barista ramah yang mengenal hampir semua warga distrik kota. Ia selalu menyisakan kursi pojok untuk Anda selepas jam kerja.",
+                                   "simpleActivityName":  "Ngopi Santai di Meja Bar",
+                                   "simpleActivityCost":  3,
+                                   "simpleActivityResponse":  "Lyra tersenyum hangat sambil menyeduh teh nebula. \"Kadang aku iri sama klienmu, karena mereka punya seseorang yang mencarikan pasangan. Untung kamu sering mampir ke sini.\"",
+                                   "specialActivityName":  "Mencicipi Kopi Bintang Langka",
+                                   "specialActivityCost":  7,
+                                   "specialActivityResponse":  "Kalian berbagi cangkir kopi bintang terakhir sebelum kapal kargo berhenti beroperasi. Lyra menatap Anda lebih lama dari biasanya: \"Kalau Nera benar-benar dievakuasi, jangan lupa ajak aku bicara dulu, ya.\"",
+                                   "chatLines":  [
+                                                     "\"Kerjaan hari ini berat? Duduk dulu, kafe ini selalu buka buat kamu.\"",
+                                                     "\"Aku dengar beberapa pelanggan mulai membungkus barang mereka untuk gelombang evakuasi berikutnya.\"",
+                                                     "\"Kamu tahu, dari semua orang di sektor ini, kamu satu-satunya yang masih mendengarkan cerita orang lain dengan tulus.\""
+                                                 ],
+                                   "appearance":  {
+                                                      "accessoryPartId":  "ACC_NPC_LYRA_APRON"
+                                                  }
+                               },
+                               {
+                                   "characterId":  "NPC_SERA",
+                                   "displayName":  "Sera Kaelis",
+                                   "roleTitle":  "Ahli Botani \u0026 Jurnalis (Potensi Romance)",
+                                   "originId":  "Ras Hijau (Verdant)",
+                                   "isRomanceInterest":  true,
+                                   "bio":  "Peneliti kebun hidroponik yang juga menulis kolom harian untuk Nera Holo-News. Idealis namun menyimpan kekhawatiran soal masa depan planet.",
+                                   "simpleActivityName":  "Jalan Sore di Kubah Hidroponik",
+                                   "simpleActivityCost":  3,
+                                   "simpleActivityResponse":  "Sera menunjukkan tunas lumut bercahaya yang baru tumbuh. \"Meskipun orang-orang cemas soal bajak laut, tanaman ini tetap tumbuh. Rasanya menenangkan melihat sesuatu yang masih punya harapan.\"",
+                                   "specialActivityName":  "Tur Kebun Malam \u0026 Piknik",
+                                   "specialActivityCost":  8,
+                                   "specialActivityResponse":  "Di bawah lampu bioluminesen kubah taman, Sera bersandar pelan. \"Aku menulis berita krisis setiap hari, tapi bersamamu... untuk pertama kalinya aku tidak merasa sendirian di Nera.\"",
+                                   "chatLines":  [
+                                                     "\"Aku baru saja mengirim draf berita pagi. Semoga tidak terlalu membuat warga panik.\"",
+                                                     "\"Tanaman Verdant butuh cahaya stabil, sama seperti hubungan yang butuh kejujuran.\"",
+                                                     "\"Kalau nanti ada waktu luang lagi, mampirlah ke kubah taman bersamaku.\""
+                                                 ],
+                                   "appearance":  {
+                                                      "accessoryPartId":  "ACC_NPC_SERA_PRESS"
+                                                  }
+                               },
+                               {
+                                   "characterId":  "NPC_BRAM",
+                                   "displayName":  "Bram Torvak",
+                                   "roleTitle":  "Teknisi Pelabuhan Evakuasi",
+                                   "originId":  "Ras Merah (Pyros)",
+                                   "isRomanceInterest":  false,
+                                   "bio":  "Mekanik senior di Pelabuhan Selatan yang memperbaiki kapal angkut Aliansi Veyrika. Sumber informasi tepercaya soal situasi luar angkasa.",
+                                   "simpleActivityName":  "Traktir Minum di Kantin Pelabuhan",
+                                   "simpleActivityCost":  3,
+                                   "simpleActivityResponse":  "Bram meneguk minuman elektrolitnya. \"Armada Veyrika cuma kirim dua kapal pengawal bulan ini. Kalau mau bertahan, pastikan tabungan kreditmu aman, kawan.\"",
+                                   "specialActivityName":  "Tur Hanggar \u0026 Makan Malam",
+                                   "specialActivityCost":  6,
+                                   "specialActivityResponse":  "Bram memperlihatkan jadwal penerbangan evakuasi rahasia. \"Belum banyak yang tahu, tapi tahun depan bakal panas. Aku senang punya teman di kota yang masih peduli menyatukan orang-orang.\"",
+                                   "chatLines":  [
+                                                     "\"Mesin kapal angkut tua itu rewel, tapi masih cukup kuat bawa seribu penumpang.\"",
+                                                     "\"Jangan lupa makan teratur, agen. Kerja di meja terus bisa bikin kepala berasap.\"",
+                                                     "\"Kalau ada klien yang berasal dari pelabuhan, biasanya mereka keras kepala tapi setia.\""
+                                                 ],
+                                   "appearance":  {
+                                                      "accessoryPartId":  "ACC_NPC_BRAM_GOGGLES"
+                                                  }
+                               },
+                               {
+                                   "characterId":  "NPC_NORA",
+                                   "displayName":  "Nora Velis",
+                                   "roleTitle":  "Arsiparis Sejarah Nera",
+                                   "originId":  "Ras Biru (Aquaris)",
+                                   "isRomanceInterest":  false,
+                                   "bio":  "Penjaga arsip budaya 12 generasi Nera. Ia membantu Anda memahami kebiasaan unik berbagai ras keturunan manusia di tahun 5351.",
+                                   "simpleActivityName":  "Diskusi Sejarah di Ruang Arsip",
+                                   "simpleActivityCost":  3,
+                                   "simpleActivityResponse":  "Nora membuka tablet holografik kuno. \"Dua belas generasi lalu, leluhur kami mendarat di Nera dengan harapan baru. Kami tidak akan menyerahkan sejarah ini begitu saja.\"",
+                                   "specialActivityName":  "Jamuan Teh Tradisional Nera",
+                                   "specialActivityCost":  9,
+                                   "specialActivityResponse":  "Nora menyajikan teh daun perak warisan generasi pertama. \"Kau datang dari masa lalu lewat tidur panjang kriogenik, namun kau memahami hati warga Nera lebih baik daripada pejabat Aliansi.\"",
+                                   "chatLines":  [
+                                                     "\"Setiap ras punya pantangan dan deal-breaker budaya masing-masing. Telitilah saat mewawancarai klien.\"",
+                                                     "\"Banyak warga tua memilih tinggal apa pun yang terjadi tahun depan.\"",
+                                                     "\"Catatan pernikahan di arsip kami meningkat sejak rumor evakuasi menyebar.\""
+                                                 ],
+                                   "appearance":  {
+                                                      "accessoryPartId":  "ACC_NPC_NORA_MONOCLE"
+                                                  }
+                               },
+                               {
+                                   "characterId":  "NPC_KAELEN",
+                                   "displayName":  "Kaelen Drax",
+                                   "roleTitle":  "Kolektor Musik Lo-Fi \u0026 Info Kota",
+                                   "originId":  "Ras Merah (Pyros)",
+                                   "isRomanceInterest":  false,
+                                   "bio":  "Pemilik kios rekaman lo-fi retro dan papan rumor kota. Selalu tahu berita bawah tanah dan suasana hati penduduk distrik.",
+                                   "simpleActivityName":  "Dengar Piringan Lo-Fi Bersama",
+                                   "simpleActivityCost":  3,
+                                   "simpleActivityResponse":  "Alunan synth lo-fi mengalun pelan. \"Musik tua dari Bumi abad ke-21 masih paling pas buat menenangkan pikiran di planet terpencil ini.\"",
+                                   "specialActivityName":  "Sesi VIP Rekaman Langka \u0026 Makan",
+                                   "specialActivityCost":  10,
+                                   "specialActivityResponse":  "Kaelen memutar kaset rekaman asli era Anda sebelum kriogenik. \"Gila ya, suara dari ribuan tahun lalu masih bikin hati hangat. Terima kasih sudah menjaga suasana kota tetap hidup, bro.\"",
+                                   "chatLines":  [
+                                                     "\"Radio lokal suka mutar lagu lo-fi setiap malam biar warga nggak stres mikirin bajak laut.\"",
+                                                     "\"Katanya ada beberapa klien di biro jodoh yang sengaja menyembunyikan sifat aslinya di CV. Hati-hati!\"",
+                                                     "\"Butuh suasana santai? Mampir saja ke kiosku kapan saja.\""
+                                                 ],
+                                   "appearance":  {
+                                                      "accessoryPartId":  "ACC_NPC_KAELEN_HEADPHONES"
+                                                  }
+                               }
+                           ]
+}

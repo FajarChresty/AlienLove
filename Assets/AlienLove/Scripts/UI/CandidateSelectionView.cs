@@ -325,7 +325,7 @@ namespace AlienLove.UI
                 portraitImgObj.transform.SetParent(portraitBox.transform, false);
                 UIStyleHelper.SetRectFull(portraitImgObj.GetComponent<RectTransform>());
                 Image pImg = portraitImgObj.GetComponent<Image>();
-                pImg.sprite = avatarService.GetPortrait(race);
+                pImg.sprite = avatarService.GetPortraitForCharacter(cand.originId, id, cand.appearance);
                 pImg.raycastTarget = false;
 
                 GameObject infoCol = new GameObject("InfoCol", typeof(RectTransform), typeof(VerticalLayoutGroup));

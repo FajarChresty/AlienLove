@@ -46,6 +46,7 @@ namespace AlienLove.Matchmaking
         public CvData displayedCv;
 
         public List<string> history = new List<string>();
+        public ModularAppearanceData appearance;
 
         public bool IsDeceptive { get { return hasDeceptiveCv && displayedCv != null; } }
 

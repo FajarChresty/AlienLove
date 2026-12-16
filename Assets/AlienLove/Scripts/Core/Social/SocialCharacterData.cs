@@ -29,6 +29,7 @@ namespace AlienLove.Matchmaking
         public string specialActivityResponse;
 
         public List<string> chatLines = new List<string>();
+        public ModularAppearanceData appearance;
     }
 
     [Serializable]
@@ -45,7 +46,7 @@ namespace AlienLove.Matchmaking
     {
         public const int SimpleActivityCost = 3;
 
-        private static readonly List<PersonalCharacterDefinition> Characters = new List<PersonalCharacterDefinition>
+        private static readonly List<PersonalCharacterDefinition> DefaultCharacters = new List<PersonalCharacterDefinition>
         {
             new PersonalCharacterDefinition
             {
@@ -154,16 +155,53 @@ namespace AlienLove.Matchmaking
             }
         };
 
+        private static List<PersonalCharacterDefinition> activeCharacters;
+
+        private static List<PersonalCharacterDefinition> ActiveCharacters
+        {
+            get
+            {
+                if (activeCharacters == null)
+                {
+                    activeCharacters = new List<PersonalCharacterDefinition>(DefaultCharacters);
+                }
+                return activeCharacters;
+            }
+        }
+
+        public static void LoadFromDefinitions(IEnumerable<PersonalCharacterDefinition> definitions)
+        {
+            if (definitions == null) return;
+            var loaded = new List<PersonalCharacterDefinition>();
+            foreach (var def in definitions)
+            {
+                if (def != null && !string.IsNullOrEmpty(def.characterId))
+                {
+                    loaded.Add(def);
+                }
+            }
+            if (loaded.Count > 0)
+            {
+                activeCharacters = loaded;
+            }
+        }
+
+        public static void ResetToDefaults()
+        {
+            activeCharacters = new List<PersonalCharacterDefinition>(DefaultCharacters);
+        }
+
         public static IReadOnlyList<PersonalCharacterDefinition> GetAll()
         {
-            return Characters;
+            return ActiveCharacters;
         }
 
         public static PersonalCharacterDefinition GetById(string id)
         {
-            for (int i = 0; i < Characters.Count; i++)
+            var list = ActiveCharacters;
+            for (int i = 0; i < list.Count; i++)
             {
-                if (Characters[i].characterId == id) return Characters[i];
+                if (list[i].characterId == id) return list[i];
             }
             return null;
         }
