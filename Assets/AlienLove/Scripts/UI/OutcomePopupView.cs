@@ -189,7 +189,7 @@ namespace AlienLove.UI
             Hide();
         }
 
-        public void ShowOutcome(MatchOutcome outcome, CharacterRecord client, CharacterRecord candidate)
+        public void ShowOutcome(MatchOutcome outcome, CharacterRecord client, CharacterRecord candidate, int? processedCreditDelta = null)
         {
             Initialize();
             modalOverlay.SetActive(true);
@@ -294,23 +294,22 @@ namespace AlienLove.UI
             }
 
             int baseFee = GameEconomyManager.DefaultBaseMatchmakingFee;
-            int severePenalty = GameEconomyManager.DefaultSevereLawsuitPenalty;
-            int creditDelta;
+            int creditDelta = processedCreditDelta ?? GameEconomyManager.CalculateOutcomeCreditDelta(
+                outcome,
+                baseFee,
+                GameEconomyManager.DefaultSevereLawsuitPenalty);
             string payoutNote;
 
             if (outcome.isSevere)
             {
-                creditDelta = -severePenalty;
                 payoutNote = "(Denda Tuntutan)";
             }
             else if (outcome.wasNoRecommendation || outcome.category == MatchCategory.NormalFailure)
             {
-                creditDelta = 0;
                 payoutNote = "(Tidak Ada Bayaran)";
             }
             else
             {
-                creditDelta = Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
                 if (outcome.category == MatchCategory.PerfectSuccess) payoutNote = "(Bonus Sempurna)";
                 else if (creditDelta > baseFee) payoutNote = "(Bonus)";
                 else if (creditDelta == baseFee) payoutNote = "(Standar)";
@@ -319,11 +318,16 @@ namespace AlienLove.UI
                 else payoutNote = "(Tidak Ada Bayaran)";
             }
 
-            string creditStr = creditDelta >= 0 ? "+" + creditDelta : creditDelta.ToString();
-            multiplierText.text = string.Format("Honor Didapat: {0} Credits  |  Pengali: x{1:0.00} {2}",
+            string creditLabel = creditDelta < 0 ? "Denda Dikenakan" : "Honor Didapat";
+            string creditStr = creditDelta > 0 ? "+" + creditDelta : creditDelta.ToString();
+            multiplierText.text = string.Format("{0}: {1} Credits  |  Pengali: x{2:0.00} {3}",
+                creditLabel,
                 creditStr,
                 outcome.paymentMultiplier,
                 payoutNote);
+            multiplierText.color = creditDelta > 0
+                ? UIStyleHelper.ColorSuccess
+                : (creditDelta < 0 ? UIStyleHelper.ColorDanger : UIStyleHelper.ColorTextSecondary);
 
             string returnStatus;
             switch (outcome.candidateReturnDecision)

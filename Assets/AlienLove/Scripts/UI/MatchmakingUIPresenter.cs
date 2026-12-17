@@ -366,13 +366,9 @@ namespace AlienLove.UI
             {
                 paymentDelta = eco.ProcessMatchOutcome(outcome, baseFee: 15);
             }
-            else if (outcome.isSevere)
+            else
             {
-                paymentDelta = -GameEconomyManager.DefaultSevereLawsuitPenalty;
-            }
-            else if (!outcome.wasNoRecommendation && outcome.category != MatchCategory.NormalFailure)
-            {
-                paymentDelta = Mathf.RoundToInt((float)(GameEconomyManager.DefaultBaseMatchmakingFee * outcome.paymentMultiplier));
+                paymentDelta = GameEconomyManager.CalculateOutcomeCreditDelta(outcome, baseFee: 15);
             }
 
             var caseRecord = new CompletedCaseRecord
@@ -409,7 +405,7 @@ namespace AlienLove.UI
 
             if (outcomePopupView != null)
             {
-                outcomePopupView.ShowOutcome(outcome, client, cand);
+                outcomePopupView.ShowOutcome(outcome, client, cand, paymentDelta);
             }
 
             if (CountRemainingActiveClients() == 0)
@@ -726,7 +722,7 @@ namespace AlienLove.UI
                 if (menuModalView != null)
                 {
                     string cName = (repo != null && clientIds.Count > currentClientIndex) ? repo.Get(clientIds[currentClientIndex])?.displayName : "";
-                    menuModalView.Show(cName);
+                    menuModalView.Show(cName, completedCaseRecords);
                 }
             });
             LayoutElement mble = menuBtn.GetComponent<LayoutElement>();

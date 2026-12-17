@@ -133,31 +133,39 @@ namespace AlienLove.Matchmaking
             }
         }
 
+        public static int CalculateOutcomeCreditDelta(
+            MatchOutcome outcome,
+            int baseFee = DefaultBaseMatchmakingFee,
+            int severePenalty = DefaultSevereLawsuitPenalty)
+        {
+            if (outcome == null) return 0;
+            if (outcome.isSevere) return -severePenalty;
+            if (outcome.wasNoRecommendation || outcome.category == MatchCategory.NormalFailure) return 0;
+            return Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
+        }
+
         public int ProcessMatchOutcome(MatchOutcome outcome, int baseFee = DefaultBaseMatchmakingFee, int severePenalty = DefaultSevereLawsuitPenalty)
         {
             if (outcome == null) return 0;
 
-            int delta = 0;
+            int delta = CalculateOutcomeCreditDelta(outcome, baseFee, severePenalty);
             string reason;
 
             if (outcome.isSevere)
             {
-                delta = -severePenalty;
                 credits += delta;
-                weekLawsuitPenalties += severePenalty;
+                weekLawsuitPenalties += -delta;
                 clientsServedThisWeek++;
                 totalClientsMatched++;
                 reason = string.Format("Denda Tuntutan Hukum (Severe Failure): {0} cr", delta);
             }
             else if (outcome.wasNoRecommendation || outcome.category == MatchCategory.NormalFailure)
             {
-                delta = 0;
                 clientsServedThisWeek++;
                 reason = "Hasil Matchmaking: Normal Failure / Tanpa Rekomendasi (0 cr)";
             }
             else
             {
-                delta = Mathf.RoundToInt((float)(baseFee * outcome.paymentMultiplier));
                 credits += delta;
                 if (delta > 0)
                 {

@@ -15,6 +15,10 @@ namespace AlienLove.Matchmaking.Tests
         {
             if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
             if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
+            var existingNews = Object.FindFirstObjectByType<NeraNewsManager>();
+            if (existingNews != null) Object.DestroyImmediate(existingNews.gameObject);
+            var existingSocial = Object.FindFirstObjectByType<SocialInteractionManager>();
+            if (existingSocial != null) Object.DestroyImmediate(existingSocial.gameObject);
             testRoot = new GameObject("MissingSystems_TestRoot");
         }
 
@@ -24,6 +28,10 @@ namespace AlienLove.Matchmaking.Tests
             if (testRoot != null) Object.DestroyImmediate(testRoot);
             if (GameEconomyManager.HasInstance) Object.DestroyImmediate(GameEconomyManager.Instance.gameObject);
             if (CalendarManager.HasInstance) Object.DestroyImmediate(CalendarManager.Instance.gameObject);
+            var existingNews = Object.FindFirstObjectByType<NeraNewsManager>();
+            if (existingNews != null) Object.DestroyImmediate(existingNews.gameObject);
+            var existingSocial = Object.FindFirstObjectByType<SocialInteractionManager>();
+            if (existingSocial != null) Object.DestroyImmediate(existingSocial.gameObject);
         }
 
         [Test]
@@ -178,6 +186,74 @@ namespace AlienLove.Matchmaking.Tests
             Assert.AreEqual(2, cal.CurrentDay);
             Assert.AreEqual(2, eco.CurrentDay);
             Assert.AreEqual(DayPhase.WorkHours, eco.CurrentPhase);
+        }
+
+        [Test]
+        public void NeraNewsManager_SaveAndLoad_PreservesReadDaysAndLastReadDay()
+        {
+            var eco = testRoot.AddComponent<GameEconomyManager>();
+            var newsMgr = testRoot.AddComponent<NeraNewsManager>();
+
+            newsMgr.MarkDayAsRead(1);
+            newsMgr.MarkDayAsRead(3);
+            Assert.AreEqual(3, newsMgr.LastReadDay);
+            Assert.IsFalse(newsMgr.HasUnreadNewsToday());
+
+            var saveData = GameSaveSystem.CaptureGameState(eco, null, null);
+            string json = GameSaveSystem.ToJson(saveData, false);
+            var loadedData = GameSaveSystem.FromJson(json);
+
+            newsMgr.ResetState();
+            Assert.AreEqual(0, newsMgr.LastReadDay);
+            Assert.AreEqual(0, newsMgr.GetReadDaysSnapshot().Count);
+            Assert.IsTrue(newsMgr.HasUnreadNewsToday());
+
+            Assert.IsTrue(GameSaveSystem.ApplyGameState(loadedData, eco, null, null));
+
+            Assert.AreEqual(3, newsMgr.LastReadDay);
+            var restoredDays = newsMgr.GetReadDaysSnapshot();
+            Assert.Contains(1, restoredDays);
+            Assert.Contains(3, restoredDays);
+            Assert.IsFalse(restoredDays.Contains(2));
+            Assert.IsFalse(newsMgr.HasUnreadNewsToday());
+        }
+
+        [Test]
+        public void SocialInteractionManager_SaveAndLoad_PreservesRelationshipsAndDailyFlags()
+        {
+            var eco = testRoot.AddComponent<GameEconomyManager>();
+            var socialMgr = testRoot.AddComponent<SocialInteractionManager>();
+
+            string dlg;
+            Assert.IsTrue(socialMgr.TryInteract("NPC_LYRA", SocialActivityType.FreeChat, out dlg));
+            Assert.IsTrue(socialMgr.TryInteract("NPC_LYRA", SocialActivityType.SimpleSocial, out dlg));
+            Assert.IsTrue(socialMgr.TryInteract("NPC_SERA", SocialActivityType.SpecialCharacter, out dlg));
+
+            var saveData = GameSaveSystem.CaptureGameState(eco, null, null);
+            string json = GameSaveSystem.ToJson(saveData, false);
+            var loadedData = GameSaveSystem.FromJson(json);
+
+            Object.DestroyImmediate(socialMgr);
+            var freshSocialMgr = testRoot.AddComponent<SocialInteractionManager>();
+            Assert.AreEqual(0, freshSocialMgr.GetState("NPC_LYRA").bondPoints);
+            Assert.IsFalse(freshSocialMgr.GetState("NPC_LYRA").didActivityToday);
+
+            Assert.IsTrue(GameSaveSystem.ApplyGameState(loadedData, eco, null, null));
+
+            var lyra = freshSocialMgr.GetState("NPC_LYRA");
+            Assert.AreEqual(15, lyra.bondPoints);
+            Assert.IsTrue(lyra.talkedToday);
+            Assert.IsTrue(lyra.didActivityToday);
+            Assert.AreEqual(2, lyra.totalInteractions);
+
+            var sera = freshSocialMgr.GetState("NPC_SERA");
+            Assert.AreEqual(25, sera.bondPoints);
+            Assert.IsFalse(sera.talkedToday);
+            Assert.IsTrue(sera.didActivityToday);
+            Assert.AreEqual(1, sera.totalInteractions);
+
+            Assert.IsFalse(freshSocialMgr.TryInteract("NPC_LYRA", SocialActivityType.SimpleSocial, out dlg),
+                "Status didActivityToday harus tetap aktif setelah load.");
         }
     }
 }

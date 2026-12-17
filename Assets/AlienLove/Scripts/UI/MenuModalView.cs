@@ -1,6 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using AlienLove.Matchmaking;
 
 namespace AlienLove.UI
 {
@@ -8,6 +11,10 @@ namespace AlienLove.UI
     {
         private GameObject modalRoot;
         private Image mcPhotoImage;
+        private Text agentNameText;
+        private Text rankText;
+        private Text bureauText;
+        private Text repText;
         private Text mcInfoText;
         private Text feedbackNoticeText;
         private Text audioStatusText;
@@ -176,9 +183,16 @@ namespace AlienLove.UI
                     Hide();
                     OnTitleRequested();
                 }
+                else if (Application.CanStreamedLevelBeLoaded("TitleScreen"))
+                {
+                    Hide();
+                    GameLaunchContext.ShouldLoadSavedGame = false;
+                    GameLaunchContext.HasEnteredFromTitleScreen = false;
+                    SceneManager.LoadScene("TitleScreen");
+                }
                 else
                 {
-                    ShowFeedback("Kembali ke Layar Judul Utama.");
+                    ShowFeedback("Scene 'TitleScreen' belum terdaftar di Build Settings.", false);
                 }
             });
 
@@ -250,16 +264,16 @@ namespace AlienLove.UI
             qiVlg.childControlWidth = true;
             qiVlg.childControlHeight = false;
 
-            var agentName = UIStyleHelper.CreateText(quickInfoCol.transform, "AgentName", "Agen Matchmaker #042", 18, Color.white, FontStyle.Bold);
-            agentName.gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
+            agentNameText = UIStyleHelper.CreateText(quickInfoCol.transform, "AgentName", "Agen Mak Comblang", 18, Color.white, FontStyle.Bold);
+            agentNameText.gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
 
-            var rankText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rank", "Pangkat: Chief Intergalactic Cupid", 12, new Color(0.9f, 0.75f, 0.25f), FontStyle.Bold);
+            rankText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rank", "Pangkat: Agen Pemula", 12, new Color(0.9f, 0.75f, 0.25f), FontStyle.Bold);
             rankText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
 
-            var bureauText = UIStyleHelper.CreateText(quickInfoCol.transform, "Bureau", "Biro: Alien Love Matchmaking Agency", 12, UIStyleHelper.ColorTextSecondary);
+            bureauText = UIStyleHelper.CreateText(quickInfoCol.transform, "Bureau", "Biro: Alien Love Matchmaking Agency", 12, UIStyleHelper.ColorTextSecondary);
             bureauText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
 
-            var repText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rep", "Reputasi: Sangat Baik (98.4% Berhasil)", 12, UIStyleHelper.ColorSuccess, FontStyle.Bold);
+            repText = UIStyleHelper.CreateText(quickInfoCol.transform, "Rep", "Reputasi: Belum Ada Data (0/0 Kasus)", 12, UIStyleHelper.ColorTextSecondary, FontStyle.Bold);
             repText.gameObject.AddComponent<LayoutElement>().preferredHeight = 18;
 
             GameObject detailInfoBox = new GameObject("DetailInfoBox", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
@@ -325,10 +339,12 @@ namespace AlienLove.UI
             }
         }
 
-        public void Show(string currentClientName = "")
+        public void Show(string currentClientName = "", IReadOnlyList<CompletedCaseRecord> completedCases = null)
         {
             Initialize();
             modalRoot.SetActive(true);
+            RefreshAudioStatus();
+            RefreshMcProfile(completedCases);
             if (feedbackNoticeText != null) feedbackNoticeText.text = "";
             if (!string.IsNullOrEmpty(currentClientName) && mcInfoText != null)
             {
@@ -338,6 +354,78 @@ namespace AlienLove.UI
                     "• Wawancarai klien untuk memverifikasi data yang tertera di CV.\n" +
                     "• Bandingkan 15 Trait dan pastikan Green Flags terpenuhi serta Red Flags dihindari.\n" +
                     "• Bila tidak ada yang cocok, gunakan opsi Tolak (Opt-In) demi kepuasan klien.", currentClientName);
+            }
+        }
+
+        private void RefreshMcProfile(IReadOnlyList<CompletedCaseRecord> completedCases)
+        {
+            var eco = GameEconomyManager.HasInstance ? GameEconomyManager.Instance : null;
+
+            int totalServed = 0;
+            int successCount = 0;
+            if (completedCases != null)
+            {
+                totalServed = completedCases.Count;
+                for (int i = 0; i < completedCases.Count; i++)
+                {
+                    var c = completedCases[i];
+                    if (c != null && !c.wasNoRecommendation &&
+                        (c.category == MatchCategory.PerfectSuccess || c.category == MatchCategory.NormalSuccess))
+                    {
+                        successCount++;
+                    }
+                }
+            }
+            else if (eco != null)
+            {
+                totalServed = eco.ClientsServedThisWeek;
+                successCount = eco.SuccessfulMatchesThisWeek;
+            }
+
+            float successRate = totalServed > 0 ? (successCount * 100f) / totalServed : 0f;
+
+            if (agentNameText != null)
+            {
+                agentNameText.text = eco != null
+                    ? string.Format("Agen Mak Comblang  •  Hari {0} (Minggu {1})", eco.CurrentDay, eco.CurrentWeek)
+                    : "Agen Mak Comblang";
+            }
+
+            if (rankText != null)
+            {
+                string rankTitle;
+                if (totalServed == 0) rankTitle = "Agen Pemula (Belum Ada Kasus)";
+                else if (successRate >= 80f && totalServed >= 5) rankTitle = "Chief Intergalactic Cupid";
+                else if (successRate >= 60f && totalServed >= 2) rankTitle = "Senior Matchmaker";
+                else if (successRate >= 40f) rankTitle = "Agen Junior";
+                else rankTitle = "Agen Dalam Evaluasi";
+                rankText.text = "Pangkat: " + rankTitle;
+            }
+
+            if (bureauText != null)
+            {
+                bureauText.text = eco != null
+                    ? string.Format("Biro: Alien Love Agency  •  Saldo: {0} cr (Total: +{1} cr)", eco.Credits, eco.TotalLifetimeEarnings)
+                    : "Biro: Alien Love Matchmaking Agency";
+            }
+
+            if (repText != null)
+            {
+                if (totalServed == 0)
+                {
+                    repText.text = "Reputasi: Belum Ada Data (0/0 Kasus)";
+                    repText.color = UIStyleHelper.ColorTextSecondary;
+                }
+                else
+                {
+                    string repLabel = successRate >= 80f ? "Sangat Baik"
+                        : (successRate >= 60f ? "Baik"
+                        : (successRate >= 40f ? "Cukup" : "Perlu Perbaikan"));
+                    repText.text = string.Format("Reputasi: {0} ({1:0.0}% Berhasil • {2}/{3} Kasus)",
+                        repLabel, successRate, successCount, totalServed);
+                    repText.color = successRate >= 60f ? UIStyleHelper.ColorSuccess
+                        : (successRate >= 40f ? UIStyleHelper.ColorWarning : UIStyleHelper.ColorDanger);
+                }
             }
         }
 

@@ -295,6 +295,75 @@ namespace AlienLove.Matchmaking.Tests
         }
 
         [Test]
+        public void MenuModalView_DisplaysRealSessionStats_InsteadOfHardcodedValues()
+        {
+            var ecoObj = new GameObject("TestEconomy_Menu");
+            ecoObj.transform.SetParent(testRoot.transform);
+            var eco = ecoObj.AddComponent<GameEconomyManager>();
+
+            var menuObj = new GameObject("MenuModal_Stats", typeof(RectTransform));
+            menuObj.transform.SetParent(testRoot.transform);
+            var menu = menuObj.AddComponent<MenuModalView>();
+            menu.Initialize();
+
+            var cases = new List<CompletedCaseRecord>
+            {
+                new CompletedCaseRecord { clientId = "C1", category = MatchCategory.PerfectSuccess },
+                new CompletedCaseRecord { clientId = "C2", category = MatchCategory.NormalSuccess },
+                new CompletedCaseRecord { clientId = "C3", category = MatchCategory.NormalFailure },
+                new CompletedCaseRecord { clientId = "C4", wasNoRecommendation = true, category = MatchCategory.NormalFailure }
+            };
+
+            menu.Show("Kaelo", cases);
+
+            var repText = menuObj.transform.Find("MenuWindow/BodyRow/McProfileCol/ProfileRow/QuickInfo/Rep")?.GetComponent<UnityEngine.UI.Text>();
+            var agentText = menuObj.transform.Find("MenuWindow/BodyRow/McProfileCol/ProfileRow/QuickInfo/AgentName")?.GetComponent<UnityEngine.UI.Text>();
+            Assert.IsNotNull(repText);
+            Assert.IsNotNull(agentText);
+            StringAssert.Contains("50.0% Berhasil", repText.text);
+            StringAssert.Contains("2/4 Kasus", repText.text);
+            StringAssert.DoesNotContain("98.4%", repText.text);
+            StringAssert.DoesNotContain("#042", agentText.text);
+            StringAssert.Contains("Hari 1", agentText.text);
+        }
+
+        [Test]
+        public void OutcomePopupView_MatchesGameEconomyManager_AcrossAllCategories()
+        {
+            var ecoObj = new GameObject("TestEconomy_Outcome");
+            ecoObj.transform.SetParent(testRoot.transform);
+            var eco = ecoObj.AddComponent<GameEconomyManager>();
+
+            var popObj = new GameObject("OutcomePopup_Sync", typeof(RectTransform));
+            popObj.transform.SetParent(testRoot.transform);
+            var popup = popObj.AddComponent<OutcomePopupView>();
+            popup.Initialize();
+
+            var client = new CharacterRecord { characterId = "C1", displayName = "Test Client" };
+            var cand = new CharacterRecord { characterId = "D1", displayName = "Test Candidate" };
+            var multText = popObj.transform.Find("ResultDialog/StatsBox/Multiplier")?.GetComponent<UnityEngine.UI.Text>();
+            Assert.IsNotNull(multText);
+
+            var outcomes = new[]
+            {
+                new MatchOutcome { outcomeId = "o1", category = MatchCategory.PerfectSuccess, paymentMultiplier = 1.5 },
+                new MatchOutcome { outcomeId = "o2", category = MatchCategory.NormalSuccess, paymentMultiplier = 1.0 },
+                new MatchOutcome { outcomeId = "o3", category = MatchCategory.NormalFailure, paymentMultiplier = 0.0 },
+                new MatchOutcome { outcomeId = "o4", category = MatchCategory.VeryBadFailure, isSevere = true, paymentMultiplier = 0.0 },
+                new MatchOutcome { outcomeId = "o5", wasNoRecommendation = true, category = MatchCategory.NormalFailure, paymentMultiplier = 0.0 }
+            };
+
+            foreach (var outcome in outcomes)
+            {
+                int delta = eco.ProcessMatchOutcome(outcome);
+                popup.ShowOutcome(outcome, client, cand, delta);
+
+                string expectedStr = delta > 0 ? "+" + delta + " Credits" : delta + " Credits";
+                StringAssert.Contains(expectedStr, multText.text, "Delta di OutcomePopupView harus sama persis dengan GameEconomyManager untuk " + outcome.outcomeId);
+            }
+        }
+
+        [Test]
         public void GameEconomyManager_InitializesWithGDDValues()
         {
             var ecoObj = new GameObject("TestEconomy");
